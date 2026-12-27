@@ -114,7 +114,7 @@
     return [0, 1, 2, 3].map(function (seat) {
       if (seat === 0) {
         return game.dealer === 0 ? '<div class="player s0' + (game.turn === 0 && game.phase !== 'trickEnd' ? ' turn' : '') +
-          '"><div class="name">Dealer</div></div>' : '';
+          '"><div class="name">You<div class="sub">Dealer</div></div></div>' : '';
       }
       var sub = [];
       if (game.dealer === seat) { sub.push('Dealer'); }

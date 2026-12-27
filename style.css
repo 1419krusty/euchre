@@ -131,6 +131,7 @@ svg { display: block; }
 .s3 .pile { left: 21.6rem; top: 15.4rem; }
 
 .s0 .name { right: 6.6rem; top: 32.4rem; min-width: 13.6rem; }
+.s0 .name .sub { display: inline; margin-left: 1rem; }
 
 /* ---- Cards ---- */
 
@@ -170,7 +171,8 @@ svg { display: block; }
 .bidding .at2 { left: 5.6rem; top: .4rem; }
 .bidding .at3 { left: 10.8rem; top: 12.6rem; }
 .bidding .s2.dealing .name { left: 16.8rem; }
-.bidding .s0 .name { top: 20rem; }
+.bidding .s0 .name { top: 18.8rem; }
+.bidding .s0 .name .sub { display: block; margin-left: 0; }
 .bidding .down { opacity: .45; }
 
 /* ---- Message and buttons ---- */
