@@ -94,8 +94,8 @@
       trump = '<div class="label">Trump</div><div class="big">&ndash;</div>';
     }
     el('top').innerHTML =
-      '<div class="box"><div class="label">Our score</div><div class="big">' + g.score[0] + '</div></div>' +
-      '<div class="box"><div class="label">Their score</div><div class="big">' + g.score[1] + '</div></div>' +
+      '<div class="box"><div class="label">Good Guys</div><div class="big">' + g.score[0] + '</div></div>' +
+      '<div class="box"><div class="label">Bad Guys</div><div class="big">' + g.score[1] + '</div></div>' +
       '<div class="box trump">' + trump + '</div>' +
       '<div class="box"><div class="label">Our tricks</div><div class="big">' + g.tricks[0] + '</div></div>' +
       '<div class="box"><div class="label">Their tricks</div><div class="big">' + g.tricks[1] + '</div></div>';
