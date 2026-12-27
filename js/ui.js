@@ -185,10 +185,10 @@
   function bubble() {
     var g = game, suit = SUIT_NAMES[g.trump], sayings;
     if (g.maker === 0 || !(g.phase === 'discard' || justCalled())) { return ''; }
-    if (g.trump !== E.printedSuit(g.upcard)) {
+    if (g.risky) {
+      sayings = [suit + ' from<br>my partner'];                  // hoping for some help
+    } else if (g.trump !== E.printedSuit(g.upcard)) {
       sayings = ['Let\u2019s go<br>' + suit];                      // nothing turned up to point at
-    } else if (E.partnerOf(g.maker) === g.dealer) {
-      sayings = [suit + ' from<br>my partner', 'That\u2019s trump!'];
     } else {
       sayings = ['That\u2019s trump!', 'Let\u2019s go<br>' + suit];
     }

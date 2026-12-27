@@ -25,6 +25,10 @@
     { round1: 2.1, round2: 1.8, alone: 3.4, mistakes: 0 }      // Chris: balanced, calculated risks
   ];
 
+  // Calls on a hand that looks worse than this fail about one time in four, and
+  // others about one in ten. The caller is counting on a partner to help.
+  var RISKY = 2.4;
+
   var TRUMP_VALUE = { A: 0.75, K: 0.6, Q: 0.55, T: 0.45, '9': 0.4 };
 
   function suitGroups(hand, trump) {
@@ -72,7 +76,7 @@
 
   function without(hand, card) { return hand.filter(function (c) { return c !== card; }); }
 
-  // Returns { pass: true } or { suit, alone }.
+  // Returns { pass: true } or { suit, alone, risky }.
   function bid(v) {
     var style = STYLES[v.who];
     var first = v.phase === 'bid1';
@@ -97,7 +101,8 @@
     var wants = hasTrump && bestScore + helped >= (first ? style.round1 : style.round2);
     if (!wants && !v.mustCall) { return { pass: true }; }
 
-    return { suit: best, alone: bestScore + Math.min(helped, 0) >= style.alone };
+    var alone = bestScore + Math.min(helped, 0) >= style.alone;
+    return { suit: best, alone: alone, risky: !alone && bestScore + helped < RISKY };
   }
 
   /* ---- Card play ---- */
@@ -217,7 +222,9 @@
     var v = E.viewFor(g, g.turn);
     if (g.phase === 'bid1' || g.phase === 'bid2') {
       var b = bid(v);
-      if (b.pass) { E.pass(g); } else { E.call(g, b.suit, b.alone); }
+      if (b.pass) { E.pass(g); return; }
+      E.call(g, b.suit, b.alone);
+      g.risky = b.risky;                   // only changes what the caller says
     } else if (g.phase === 'discard') {
       E.discard(g, chooseDiscard(v.hand, g.trump));
     } else if (g.phase === 'play') {

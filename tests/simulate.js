@@ -15,7 +15,7 @@ var rng = rngFrom(20260101), wins = [0, 0], n = { hands: 0, r1: 0, stuck: 0, mad
   seat: [0, 1, 2, 3, 4, 5, 6].map(function () {
     return { hands: 0, calls: 0, euchred: 0, choices: 0, slips: 0, early: [0, 0], late: [0, 0] };
   }),
-  alone: 0, aloneAll: 0, aloneEuchre: 0, callerPts: 0, stuckEuchre: 0 };
+  alone: 0, aloneAll: 0, aloneEuchre: 0, callerPts: 0, stuckEuchre: 0, risky: [0, 0], safe: [0, 0] };
 for (var i = 0; i < GAMES; i++) {
   var g = E.newGame(rng), steps = 0, stuck = false, r1 = false;
   while (g.phase !== 'gameEnd') {
@@ -37,6 +37,8 @@ for (var i = 0; i < GAMES; i++) {
         g.players.forEach(function (p) { n.seat[p].hands++; });
         n.hands++; n[kind]++; if (r1) { n.r1++; } if (stuck) { n.stuck++; if (kind === 'euchre') { n.stuckEuchre++; } }
         if (g.alone) { n.alone++; if (kind === 'all') { n.aloneAll++; } if (kind === 'euchre') { n.aloneEuchre++; } }
+        check(!(g.risky && g.alone), 'nobody alone counts on a partner', g);
+        if (!g.alone) { var sort = g.risky ? n.risky : n.safe; sort[1]++; if (kind === 'euchre') { sort[0]++; } }
         n.callerPts += g.result.team === m ? g.result.points : -g.result.points;
       }
     } else if (g.phase === 'handEnd') {
@@ -62,11 +64,13 @@ print('  called in round 1 ' + pct(n.r1, n.hands) + ', dealer stuck ' + pct(n.st
 print('  made ' + pct(n.made, n.hands) + ', all five ' + pct(n.all, n.hands) + ', euchred ' + pct(n.euchre, n.hands));
 print('  alone ' + pct(n.alone, n.hands) + ' (all five ' + pct(n.aloneAll, n.alone) + ', euchred ' + pct(n.aloneEuchre, n.alone) + ')');
 print('  average points to the caller ' + (n.callerPts / n.hands).toFixed(2));
+print('  risky calls ' + pct(n.risky[1], n.hands) + ' (euchred ' + pct(n.risky[0], n.risky[1]) + '), other calls euchred ' + pct(n.safe[0], n.safe[1]));
 ['You (stand-in)', 'Pat', 'Bill', 'Rhonda', 'Perry', 'Clare', 'Chris'].forEach(function (name, i) {
   var p = n.seat[i];
   print('  ' + name + ': calls ' + pct(p.calls, p.hands) + ' of hands, euchred ' + pct(p.euchred, p.calls) +
     ' of those, slips on ' + pct(p.slips, p.choices) + ' of choices (early ' + pct(p.early[0], p.early[1]) + ', late ' + pct(p.late[0], p.late[1]) + ')');
 });
+check(n.risky[0] / n.risky[1] > 2 * n.safe[0] / n.safe[1], 'risky calls really are riskier');
 check(n.seat[1].slips === 0, 'Pat never slips');
 check(n.seat[3].slips > 0 && n.seat[3].slips / n.seat[3].choices < 0.03, 'Rhonda rarely slips');
 check(n.seat[2].slips / n.seat[2].choices > 0.05, 'Bill slips now and then');
