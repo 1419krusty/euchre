@@ -148,12 +148,26 @@
       '<div class="message">' + (game.dealer === 0 ? 'You are dealing' : nameAt(game.dealer) + ' is dealing') + '</div>';
   }
 
+  // Picks a saying from something that changes from hand to hand but not during
+  // one, so the words stay put when the screen is drawn again.
+  function choose(sayings, extra) {
+    var g = game, n = g.score[0] + g.score[1] + g.dealer + E.RANKS.indexOf(E.rankOf(g.upcard)) + extra;
+    return sayings[n % sayings.length];
+  }
+
+  function passWords(seat, first) {
+    var nines = game.hands[seat].filter(function (c) { return E.rankOf(c) === '9'; }).length;
+    if (first && nines >= 3) { return 'Can I call<br>9s trump?'; }
+    return choose(['Pass', 'I pass', 'Knock'], seat + (first ? 0 : 1));
+  }
+
   // Whoever has just passed says so, until the next player bids.
   function passed() {
     var seat = (game.turn + 3) % 4;
     // The dealer's pass opens round two, which clears what everyone said.
-    var pass = game.said[seat] === 'pass' || (game.phase === 'bid2' && seat === game.dealer);
-    return pass && seat !== 0 ? aside(seat, 'Pass') : '';
+    var turnedDown = game.phase === 'bid2' && seat === game.dealer;
+    if (seat === 0 || !(turnedDown || game.said[seat] === 'pass')) { return ''; }
+    return aside(seat, passWords(seat, turnedDown || game.phase === 'bid1'));
   }
 
   // A bubble that leaves the middle of the table clear.
@@ -198,7 +212,7 @@
   }
 
   // What the caller says, in a bubble by their picture until the first card is
-  // played. Which saying depends only on the hand, so it stays put when redrawn.
+  // played.
   function bubble() {
     var g = game, suit = SUIT_NAMES[g.trump], sayings;
     if (g.maker === 0 || !(g.phase === 'discard' || justCalled())) { return ''; }
@@ -209,8 +223,7 @@
       // Only when there is a turned-up card to point at.
       if (g.trump === E.printedSuit(g.upcard)) { sayings.push('That\u2019s trump!'); }
     }
-    var pick = g.score[0] + g.score[1] + g.dealer + E.RANKS.indexOf(E.rankOf(g.upcard));
-    return '<div class="bubble b' + g.maker + '">' + sayings[pick % sayings.length] + '</div>';
+    return '<div class="bubble b' + g.maker + '">' + choose(sayings, 0) + '</div>';
   }
 
   // Another player hurries along whoever is taking too long. After that, nobody
