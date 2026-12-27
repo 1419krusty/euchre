@@ -189,12 +189,12 @@
   function bubble() {
     var g = game, suit = SUIT_NAMES[g.trump], sayings;
     if (g.maker === 0 || !(g.phase === 'discard' || justCalled())) { return ''; }
-    if (g.risky) {
-      sayings = [suit + ' from<br>my partner'];                  // hoping for some help
-    } else if (g.trump !== E.printedSuit(g.upcard)) {
-      sayings = ['Let\u2019s go<br>' + suit];                      // nothing turned up to point at
+    if (g.risky) {                                             // hoping for some help
+      sayings = [suit + ' from<br>my partner', 'Mmm&hellip;<br>' + suit + '?'];
     } else {
-      sayings = ['That\u2019s trump!', 'Let\u2019s go<br>' + suit];
+      sayings = ['Let\u2019s go<br>' + suit, 'How about<br>' + suit + '?'];
+      // Only when there is a turned-up card to point at.
+      if (g.trump === E.printedSuit(g.upcard)) { sayings.push('That\u2019s trump!'); }
     }
     var pick = g.score[0] + g.score[1] + g.dealer + E.RANKS.indexOf(E.rankOf(g.upcard));
     return '<div class="bubble b' + g.maker + '">' + sayings[pick % sayings.length] + '</div>';
