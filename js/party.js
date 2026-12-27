@@ -15,6 +15,12 @@
     '<path d="M24 8h52v24c0 20-10 32-26 32S24 52 24 32z" fill="#ffd54a"/><path d="M33 14h9v24c0 7 2 12 5 17-9-3-14-12-14-23z" fill="#fff" opacity=".55"/>' +
     '<path d="M44 62h12v14H44z" fill="#e0a800"/><path d="M30 76h40v8H30z" fill="#ffd54a"/><path d="M23 84h54v10H23z" fill="#8a5a2b"/></svg>';
 
+  function balloon(color) {
+    return '<svg viewBox="0 0 60 120"><path d="M30 72c-6 14 6 26 0 46" fill="none" stroke="#fff" stroke-width="1.600" opacity=".8"/>' +
+      '<path d="M30 2C13 2 4 15 4 31c0 19 15 33 26 37 11-4 26-18 26-37C56 15 47 2 30 2z" fill="' + color + '"/><path d="M30 66l-5 8h10z" fill="' + color + '"/>' +
+      '<ellipse cx="20" cy="22" rx="5" ry="9" fill="#fff" opacity=".5" transform="rotate(24 20 22)"/></svg>';
+  }
+
   function between(a, b) { return a + Math.random() * (b - a); }
   function times(n, fn) { var html = ''; for (var i = 0; i < n; i++) { html += fn(i); } return html; }
 
@@ -51,10 +57,10 @@
     if (!weCalled) { return ''; }
     // Going alone is only worth a party with all five tricks.
     if (g.alone) { return r.kind === 'all' ? 'alone' : ''; }
-    return g.tricks[0] === 3 ? 'barely' : '';
+    return r.kind === 'all' ? 'sweep' : g.tricks[0] === 3 ? 'barely' : '';
   }
 
-  var TITLES = { euchre: 'Euchre!', euchred: 'Oh no!', alone: 'Amazing!', barely: 'Whew!' };
+  var TITLES = { euchre: 'Euchre!', euchred: 'Oh no!', alone: 'Amazing!', sweep: 'All Five!', barely: 'Whew!' };
 
   function effects(mood) {
     var html = '';
@@ -69,6 +75,11 @@
       html = '<div class="rays">' + RAYS + '</div>' + times(18, function (i) {
         return piece('star', between(2, 94), between(4, 88), i * 0.18, 1.6, STAR);
       }) + confetti(24);
+    } else if (mood === 'sweep') {
+      // Balloons keep to the sides so the words stay easy to read.
+      html = times(14, function (i) {
+        return piece('balloon', (i % 2 ? 73 : 0) + (i >> 1) * 2.7 + between(0, 1.5), 102, between(0, 2.4), between(3.6, 5), balloon(COLORS[i % COLORS.length]));
+      }) + confetti(20);
     } else if (mood === 'barely') {
       html = piece('puff', 58, 20, 1.5, 2, PUFF) + piece('puff', 61, 25, 2.4, 2, PUFF);
     }
@@ -79,6 +90,8 @@
     if (!mood) { return ''; }
     var inside = mood === 'alone' ? '<div class="trophy">' + TROPHY + '</div>' : partnerFace;
     if (mood === 'euchred') { inside += '<div class="cloud">' + CLOUD + '</div>'; }
+    // One star for each trick, popping up in turn around the partner.
+    if (mood === 'sweep') { inside += times(5, function (i) { return '<div class="trick t' + i + '">' + STAR + '</div>'; }); }
     if (mood === 'barely') { inside += '<div class="sweat">' + DROP + '</div><div class="sweat two">' + DROP + '</div>'; }
     return '<div class="scene ' + mood + '">' + inside + '</div>';
   }

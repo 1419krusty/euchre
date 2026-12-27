@@ -114,8 +114,10 @@ eq(hand(0, false, [2, 3]), 'euchred', 'they euchre us');
 eq(hand(2, true, [2, 3]), 'euchred', 'our loner is euchred');
 eq([hand(0, true, [5, 0]), hand(2, true, [5, 0])], ['alone', 'alone'], 'we take all five alone');
 eq([hand(0, true, [3, 2]), hand(2, true, [4, 1])], ['', ''], 'just making it alone stays plain');
+eq([hand(0, false, [5, 0]), hand(2, false, [5, 0])], ['sweep', 'sweep'], 'we take all five together');
+eq(hand(1, false, [5, 0]), 'euchre', 'all five against their call is still a euchre');
 eq(hand(2, false, [3, 2]), 'barely', 'we just make it');
-eq([hand(0, false, [4, 1]), hand(0, false, [5, 0]), hand(1, false, [2, 3]), hand(1, true, [0, 5])], ['', '', '', ''], 'ordinary hands stay plain');
+eq([hand(0, false, [4, 1]), hand(1, false, [2, 3]), hand(1, false, [0, 5]), hand(1, true, [0, 5])], ['', '', '', ''], 'ordinary hands stay plain');
 
 // End of game, and rotating the deal
 g = setup(3, H, '9H'); g.score = [9, 9]; g.maker = 0; g.trump = 'H'; g.tricks = [3, 2];
