@@ -31,7 +31,7 @@ for (var i = 0; i < GAMES; i++) {
         var m = E.team(g.maker), kind = g.result.kind;
         check(g.tricks[0] + g.tricks[1] === 5, 'five tricks', g);
         check(g.score[0] + g.score[1] - before[0] - before[1] === g.result.points, 'score adds up', g);
-        n.seat[g.maker].calls++; if (kind === 'euchre') { n.seat[g.maker].euchred++; }
+        n.seat[g.players[g.maker]].calls++; if (kind === 'euchre') { n.seat[g.players[g.maker]].euchred++; }
         n.hands++; n[kind]++; if (r1) { n.r1++; } if (stuck) { n.stuck++; if (kind === 'euchre') { n.stuckEuchre++; } }
         if (g.alone) { n.alone++; if (kind === 'all') { n.aloneAll++; } if (kind === 'euchre') { n.aloneEuchre++; } }
         n.callerPts += g.result.team === m ? g.result.points : -g.result.points;
@@ -43,8 +43,8 @@ for (var i = 0; i < GAMES; i++) {
       var seat = g.turn, view = was === 'play' ? E.viewFor(g, seat) : null;
       AI.act(g, rng);
       if (view && view.legal.length > 1) {
-        n.seat[seat].choices++;
-        if (g.trick[g.trick.length - 1].card !== AI.bestPlay(view)) { n.seat[seat].slips++; }
+        n.seat[g.players[seat]].choices++;
+        if (g.trick[g.trick.length - 1].card !== AI.bestPlay(view)) { n.seat[g.players[seat]].slips++; }
       }
       if (g.trump && (was === 'bid1' || was === 'bid2')) { stuck = must; r1 = was === 'bid1'; }
     }

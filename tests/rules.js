@@ -10,7 +10,7 @@ function throws(fn, what) {
 }
 // hands: four 5-card arrays, by seat.
 function setup(dealer, hands, upcard) {
-  var g = { score: [0, 0], dealer: dealer }, deck = [];
+  var g = { score: [0, 0], dealer: dealer, players: [0, 1, 2, 3] }, deck = [];
   for (var i = 0; i < 20; i++) { deck.push(hands[i % 4][Math.floor(i / 4)]); }
   deck.push(upcard);
   E.deal(g, deck);
@@ -113,6 +113,17 @@ eq([g.phase, g.score], ['gameEnd', [10, 9]], 'ten wins');
 throws(function () { E.nextHand(g, Math.random); }, 'another hand after the game');
 g.phase = 'handEnd'; E.nextHand(g, Math.random);
 eq([g.dealer, g.phase, g.score], [0, 'bid1', [10, 9]], 'deal moves left, score kept');
+
+// Teams
+var partners = [0, 0, 0, 0];
+for (var k = 0; k < 3000; k++) {
+  var ng = E.newGame(Math.random);
+  if (ng.players[0] !== 0 || ng.players.slice().sort().join() !== '0,1,2,3') { failed++; print('FAIL bad seating ' + ng.players); }
+  partners[ng.players[2]]++;
+}
+eq(partners.slice(1).every(function (n) { return n > 850 && n < 1150; }), true, 'each partner about a third of games: ' + partners);
+g = E.newGame(Math.random); var seats = g.players.slice(); g.phase = 'handEnd'; E.nextHand(g, Math.random);
+eq(g.players, seats, 'teams stay put between hands');
 
 print('Rules: ' + passed + ' passed, ' + failed + ' failed');
 if (failed) { quit(1); }

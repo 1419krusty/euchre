@@ -3,7 +3,9 @@
  *
  * Written in plain ES5 because it has to run on iOS 12.
  *
- * Seats go clockwise: 0 = You, 1 = Left, 2 = Partner, 3 = Right.
+ * Seats go clockwise: 0 = You, 1 = left, 2 = your partner, 3 = right.
+ * People: 0 = You, 1 = Pat, 2 = Bill, 3 = Rhonda. game.players says who sits in
+ * each seat, drawn at random for every game, which is what makes the teams.
  * Teams: 0 = Us (seats 0 and 2), 1 = Them (seats 1 and 3).
  * A card is a two-letter string, rank then suit: '9H', 'TS', 'JC', 'AD'.
  * The whole game is one plain object, so it can be saved as JSON.
@@ -71,8 +73,15 @@
     return deck;
   }
 
+  // You always sit in seat 0. The other three are shuffled.
+  function drawSeats(rng) {
+    var others = [1, 2, 3], seats = [0];
+    while (others.length) { seats.push(others.splice(Math.floor(rng() * others.length), 1)[0]); }
+    return seats;
+  }
+
   function newGame(rng) {
-    var g = { score: [0, 0], dealer: Math.floor(rng() * 4) };
+    var g = { score: [0, 0], dealer: Math.floor(rng() * 4), players: drawSeats(rng) };
     deal(g, shuffled(rng));
     return g;
   }
@@ -212,7 +221,7 @@
   // Everything a player at this seat is allowed to know.
   function viewFor(g, seat) {
     return JSON.parse(JSON.stringify({
-      seat: seat, hand: g.hands[seat], legal: g.phase === 'play' ? legalCards(g, seat) : [],
+      seat: seat, who: g.players[seat], hand: g.hands[seat], legal: g.phase === 'play' ? legalCards(g, seat) : [],
       phase: g.phase, dealer: g.dealer, upcard: g.upcard, mustCall: mustCall(g),
       callable: callableSuits(g), trump: g.trump, maker: g.maker, alone: g.alone,
       sitting: g.sitting, trick: g.trick, played: g.played, tricks: g.tricks, score: g.score

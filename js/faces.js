@@ -1,4 +1,4 @@
-/* Cartoon faces for the computer players, by seat. Drawn on a 100 x 100 square. */
+/* Cartoon faces for the computer players, in the order used by game.players. Drawn on a 100 x 100 square. */
 (function (root) {
   'use strict';
 
@@ -28,7 +28,7 @@
     '<g fill="none" stroke="#c98f72" stroke-width="1.500" stroke-linecap="round"><path d="M50 53c-2 4-2 6 1 6M36 65c-1 2-1 4 0 6M64 65c1 2 1 4 0 6M43 35c4-1 10-1 14 0"/></g>' +
     '<path d="M41 66c5 6 13 6 18 0" fill="none" stroke="#b84a55" stroke-width="2.600" stroke-linecap="round"/>');
 
-  // Bill: bald, short beard, dark glasses.
+  // Bill: bald, short beard, dark-rimmed glasses.
   var bill = face('#f2cf8d',
     '<path d="M8 100c2-17 17-23 42-23s40 6 42 23z" fill="#2f5d8a"/>' +
     '<path d="M39 68h22v13c-6 6-16 6-22 0z" fill="#dba988"/>' +
@@ -38,9 +38,11 @@
     '<path d="M25 51c1 20 11 31 25 31s24-11 25-31c-3 6-6 9-10 9-5 0-9-2-15-2s-10 2-15 2c-4 0-7-3-10-9z" fill="#6a4d3b"/>' +
     '<path d="M41 66c5 5 13 5 18 0-5-2-13-2-18 0z" fill="#fff" stroke="#a8524d" stroke-width="1.500"/>' +
     '<path d="M50 48c-3 5-3 8 0 8s4-1 4-2" fill="none" stroke="#c78f6e" stroke-width="1.800" stroke-linecap="round"/>' +
-    '<path d="M32 36c4-2 8-2 12 0M56 36c4-2 8-2 12 0" fill="none" stroke="#5a4032" stroke-width="2.600" stroke-linecap="round"/>' +
-    '<g fill="#17191d"><path d="M29 41h18c1 9-3 13-9 13s-9-4-9-13zM53 41h18c0 9-3 13-9 13s-10-4-9-13z"/><path d="M25 41h50v3H25z"/></g>' +
-    '<path d="M33 44l5 0-4 6zM57 44l5 0-4 6z" fill="#fff" opacity=".3"/>');
+    '<path d="M32 34.500c4-2 8-2 12 0M56 34.500c4-2 8-2 12 0" fill="none" stroke="#5a4032" stroke-width="2.600" stroke-linecap="round"/>' +
+    eye(39, 47, '#6b4a2f') + eye(61, 47, '#6b4a2f') +
+    '<g fill="#fff" fill-opacity=".14" stroke="#17191d" stroke-width="3.2" stroke-linejoin="round">' +
+    '<path d="M29 40.500h18.500c.8 8-2 14-8.800 14s-10-5-9.700-14zM52.500 40.500H71c.3 9-3 14-9.700 14s-9.600-6-8.800-14z"/></g>' +
+    '<path d="M47.500 43.500c1.500-1.500 3.500-1.500 5 0M29 43l-4-1M71 43l4-1" fill="none" stroke="#17191d" stroke-width="3"/>');
 
   // Rhonda: forties, longer brown hair, blue eyes.
   var rhonda = face('#f3c3c6',

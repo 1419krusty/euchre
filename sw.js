@@ -2,7 +2,7 @@
  * Keeps the whole game on the iPad so it runs without internet.
  * After changing any file, raise VERSION or iPads will keep the old copy.
  */
-var VERSION = 'euchre-1';
+var VERSION = 'euchre-2';
 var FILES = ['./', 'index.html', 'style.css', 'js/engine.js', 'js/ai.js', 'js/faces.js', 'js/ui.js',
   'manifest.json', 'icon-180.png'];
 

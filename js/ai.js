@@ -7,7 +7,7 @@
   var E = root.Euchre;
 
   /*
-   * How each seat plays.
+   * How each person plays, in the order used by game.players.
    *   round1, round2, alone: how good a hand must look, in rough "tricks", before
    *     calling trump or going alone. Playing settings against each other over
    *     thousands of games put the best values near 2.2, 1.9 and 3.5.
@@ -69,7 +69,7 @@
 
   // Returns { pass: true } or { suit, alone }.
   function bid(v) {
-    var style = STYLES[v.seat];
+    var style = STYLES[v.who];
     var first = v.phase === 'bid1';
     var best = null, bestScore = -1e9;
     v.callable.forEach(function (s) {
@@ -195,7 +195,7 @@
   // The best play, except when this player slips and picks some other legal card.
   function choosePlay(v, rng) {
     var best = bestPlay(v);
-    if (v.legal.length > 1 && rng() < STYLES[v.seat].mistakes) {
+    if (v.legal.length > 1 && rng() < STYLES[v.who].mistakes) {
       var others = without(v.legal, best);
       return others[Math.floor(rng() * others.length)];
     }

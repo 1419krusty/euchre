@@ -14,7 +14,7 @@
   var IGNORE_TAPS = 450;       // after the screen changes, so a double tap is harmless
 
   var SAVE_KEY = 'euchre-game-1';
-  var NAMES = ['You', 'Pat', 'Bill', 'Rhonda'];
+  var NAMES = ['You', 'Pat', 'Bill', 'Rhonda'];   // in the order used by game.players
   var SUIT_NAMES = { S: 'Spades', H: 'Hearts', C: 'Clubs', D: 'Diamonds' };
   // Drawn rather than typed, because iOS can turn suit characters into emoji.
   var SUIT_PATHS = {
@@ -29,6 +29,9 @@
   var restarting = false;      // asking whether to start over
   var timer = null;
   var changedAt = 0;
+
+  function nameAt(seat) { return NAMES[game.players[seat]]; }
+  function faceAt(seat) { return '<div class="face">' + FACES[game.players[seat]] + '</div>'; }
 
   function el(id) { return document.getElementById(id); }
   function color(suit) { return suit === 'H' || suit === 'D' ? 'red' : 'black'; }
@@ -58,7 +61,10 @@
   function load() {
     try {
       var g = JSON.parse(localStorage.getItem(SAVE_KEY));
-      if (g && g.phase && g.hands && g.hands.length === 4 && g.score && g.score.length === 2) { return g; }
+      if (g && g.phase && g.hands && g.hands.length === 4 && g.score && g.score.length === 2) {
+        g.players = g.players || [0, 1, 2, 3];   // games saved before teams were drawn
+        return g;
+      }
     } catch (e) { /* fall through to a new game */ }
     return null;
   }
@@ -79,7 +85,7 @@
   function drawTop() {
     var g = game, trump;
     if (g.trump) {
-      trump = '<div class="label">' + (g.maker === 0 ? 'You called' : NAMES[g.maker] + ' called') +
+      trump = '<div class="label">' + (g.maker === 0 ? 'You called' : nameAt(g.maker) + ' called') +
         (g.alone ? ', alone' : '') + '</div>' +
         '<div class="suitname">' + suitSvg(g.trump) + SUIT_NAMES[g.trump] + '</div>';
     } else {
@@ -103,16 +109,16 @@
 
   // Each player's face, name and pile. He has only a name: his hand is his pile.
   function players() {
-    return NAMES.map(function (name, seat) {
-      var sub = [];
+    return [0, 1, 2, 3].map(function (seat) {
+      var sub = seat === 2 ? ['Partner'] : [];
       if (game.dealer === seat) { sub.push('Dealer'); }
       if (game.sitting === seat) { sub.push('Sitting out'); }
       else if (bidding() && game.said[seat] === 'pass') { sub.push('Passed'); }
       var turn = game.turn === seat && game.phase !== 'trickEnd';
       return '<div class="player s' + seat + (turn ? ' turn' : '') + (game.sitting === seat ? ' out' : '') +
         (game.dealer === seat ? ' dealing' : '') + '">' +
-        (seat ? '<div class="face">' + FACES[seat] + '</div>' : '') +
-        '<div class="name">' + name + (sub.length ? '<div class="sub">' + sub.join('<br>') + '</div>' : '') + '</div>' +
+        (seat ? faceAt(seat) : '') +
+        '<div class="name">' + nameAt(seat) + (sub.length ? '<div class="sub">' + sub.join('<br>') + '</div>' : '') + '</div>' +
         (seat ? '<div class="pile">' + backs(game.hands[seat].length) + '</div>' : '') + '</div>';
     });
   }
@@ -120,19 +126,19 @@
   function drawBidding() {
     var g = game, first = g.phase === 'bid1', upSuit = E.printedSuit(g.upcard);
     var p = players(), html;
-    // The turned-up card lies beside the dealer. There is little room for his own
-    // name here, so it shows only when he deals.
+    // The turned-up card lies beside the dealer. His own name shows only when he
+    // deals, because the prompt already speaks to him.
     html = '<div class="cross bidding">' + (g.dealer === 0 ? p[0] : '') + p[1] + p[2] + p[3] +
       cardHtml(g.upcard, 'up at' + g.dealer + (first ? '' : ' down')) + '</div>';
 
     if (g.turn !== 0) {
       return html + '<div class="message">' + (g.dealer === 0 ? 'You are the dealer. ' : '') +
-        NAMES[g.turn] + ' is thinking&hellip;</div>';
+        nameAt(g.turn) + ' is thinking&hellip;</div>';
     }
     var prompt, buttons;
     if (calling) {
       prompt = SUIT_NAMES[calling] + ' will be trump';
-      buttons = button('Play With ' + NAMES[2], 'call', 'partner') + button('Go Alone', 'call', 'alone');
+      buttons = button('Play With ' + nameAt(2), 'call', 'partner') + button('Go Alone', 'call', 'alone');
     } else if (first) {
       prompt = (g.dealer === 0 ? 'Pick up the ' : 'Order up the ') +
         SUIT_NAMES[upSuit].toLowerCase().slice(0, -1) + '?';
@@ -146,7 +152,7 @@
   }
 
   function calledText() {
-    var g = game, who = NAMES[g.maker];
+    var g = game, who = nameAt(g.maker);
     return (g.maker === 0 ? 'You called ' : who + ' called ') + SUIT_NAMES[g.trump] +
       (g.alone ? (g.maker === 0 ? ' and are going alone' : ' and is going alone') : '');
   }
@@ -161,9 +167,9 @@
       return cardHtml(p.card, 'c' + p.seat + (g.phase === 'trickEnd' && g.trickWinner === p.seat ? ' won' : ''));
     }).join('');
     if (g.phase === 'trickEnd') {
-      message = g.trickWinner === 0 ? 'You take the trick' : NAMES[g.trickWinner] + ' takes the trick';
+      message = g.trickWinner === 0 ? 'You take the trick' : nameAt(g.trickWinner) + ' takes the trick';
     } else if (g.phase === 'discard' && g.turn === 0) {
-      message = (g.maker === 0 ? '' : NAMES[g.maker] + ' ordered it up' + (g.alone ? ', alone' : '') + '. ') +
+      message = (g.maker === 0 ? '' : nameAt(g.maker) + ' ordered it up' + (g.alone ? ', alone' : '') + '. ') +
         'Tap a card to discard';
       yours = true;
     } else if (g.phase === 'discard') {
@@ -183,7 +189,7 @@
     var g = game, hand = el('hand');
     if (g.sitting === 0) {
       hand.className = '';
-      hand.innerHTML = '<div class="note">' + NAMES[2] + ' is playing alone.<br>You sit this one out.</div>';
+      hand.innerHTML = '<div class="note">' + nameAt(2) + ' is playing alone.<br>You sit this one out.</div>';
       return;
     }
     var myPlay = g.turn === 0 && g.phase === 'play', myDiscard = g.turn === 0 && g.phase === 'discard';
@@ -204,7 +210,7 @@
       detail = us ? 'We euchred them' : 'They euchred us';
     } else {
       detail = r.kind === 'made' ? side + ' made it'
-        : g.alone ? NAMES[g.maker] + ' took all five tricks alone' : side + ' took all five tricks';
+        : g.alone ? nameAt(g.maker) + ' took all five tricks alone' : side + ' took all five tricks';
     }
     if (over) {
       head = us ? 'We won the game!' : 'They won the game';
@@ -216,6 +222,14 @@
       (over ? button('Play Again', 'again') : button('Next Hand', 'next')) + '</div>';
   }
 
+  // Shown once at the start of each game, since the teams change.
+  function drawTeams() {
+    return '<div class="result"><div class="teams">' + faceAt(2) + '</div>' +
+      '<div class="head">Your partner is ' + nameAt(2) + '</div>' +
+      '<div class="detail">You are playing against ' + nameAt(1) + ' and ' + nameAt(3) + '</div>' +
+      button('Start', 'begin') + '</div>';
+  }
+
   function drawRestart() {
     return '<div class="result"><div class="head">Start a new game?</div>' +
       '<div class="detail">The score will go back to 0.</div><div class="choices">' +
@@ -223,10 +237,10 @@
   }
 
   function draw() {
-    var over = game.phase === 'handEnd' || game.phase === 'gameEnd' || restarting;
+    var over = game.phase === 'handEnd' || game.phase === 'gameEnd' || game.fresh || restarting;
     document.body.className = over ? 'over' : '';
     drawTop();
-    el('table').innerHTML = restarting ? drawRestart() : over ? drawResult() : bidding() ? drawBidding() : drawPlay();
+    el('table').innerHTML = restarting ? drawRestart() : game.fresh ? drawTeams() : over ? drawResult() : bidding() ? drawBidding() : drawPlay();
     drawHand();
     changedAt = Date.now();
   }
@@ -257,7 +271,7 @@
     clearTimeout(timer);
     timer = null;
     var g = game;
-    if (restarting) { return; }
+    if (restarting || g.fresh) { return; }
     if (g.phase === 'handEnd' || g.phase === 'gameEnd') { return; }
     if (g.phase === 'trickEnd') {
       timer = setTimeout(function () { E.collect(game); update(); }, TRICK_STAYS);
@@ -274,7 +288,7 @@
 
   function update() { save(); draw(); schedule(); }
 
-  function startGame() { game = E.newGame(random); calling = null; restarting = false; update(); }
+  function startGame() { game = E.newGame(random); game.fresh = true; calling = null; restarting = false; update(); }
 
   function random() {
     if (root.crypto && root.crypto.getRandomValues) {
@@ -291,6 +305,7 @@
     play: function (card) { E.play(game, card); },
     next: function () { E.nextHand(game, random); },
     again: startGame,
+    begin: function () { game.fresh = false; },
     restart: function () { restarting = true; },
     keep: function () { restarting = false; }
   };

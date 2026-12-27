@@ -72,13 +72,14 @@ svg { display: block; }
  * Everything is placed from the top middle of the table.
  */
 
-#table { flex: 1 1 0; position: relative; }
+/* Above his hand, so a card he plays slides over the others. */
+#table { flex: 1 1 0; position: relative; z-index: 1; }
 
 .cross {
   position: absolute;
   top: 50%; left: 50%;
   width: 0; height: 0;
-  margin-top: -19.5rem;
+  margin-top: -21.7rem;
 }
 
 .face {
@@ -116,19 +117,20 @@ svg { display: block; }
   box-shadow: 0 0 0 .1rem #000;
 }
 
-.s1 .face { left: -49rem; top: 1.4rem; width: 13rem; height: 13rem; }
-.s1 .name { left: -49.7rem; top: 15.2rem; width: 14.4rem; }
-.s1 .pile { left: -34.4rem; top: 12.2rem; }
+/* A diamond: partner at the top, the others lower at each side, him below. */
+.s2 .face { left: -4.6rem; top: .3rem; width: 9.2rem; height: 9.2rem; }
+.s2 .pile { left: -18.4rem; top: .4rem; }
+.s2 .name { left: 5.6rem; top: .4rem; width: 14rem; padding: .3rem 0; }
 
-.s3 .face { left: 36rem; top: 1.4rem; width: 13rem; height: 13rem; }
-.s3 .name { left: 35.3rem; top: 15.2rem; width: 14.4rem; }
-.s3 .pile { left: 21.8rem; top: 12.2rem; }
+.s1 .face { left: -49rem; top: 9.6rem; width: 13rem; height: 13rem; }
+.s1 .name { left: -49.7rem; top: 23.4rem; width: 14.4rem; }
+.s1 .pile { left: -34.4rem; top: 15.4rem; }
 
-.s2 .face { left: -19rem; top: .8rem; width: 11rem; height: 11rem; }
-.s2 .name { left: -34rem; top: 1rem; width: 14rem; padding: .3rem 0; }
-.s2 .pile { left: 8rem; top: .8rem; }
+.s3 .face { left: 36rem; top: 9.6rem; width: 13rem; height: 13rem; }
+.s3 .name { left: 35.3rem; top: 23.4rem; width: 14.4rem; }
+.s3 .pile { left: 21.6rem; top: 15.4rem; }
 
-.s0 .name { right: 7rem; top: 28.6rem; min-width: 13.6rem; }
+.s0 .name { right: 6.6rem; top: 32.4rem; min-width: 13.6rem; }
 .s0 .name .sub { display: inline; margin-left: 1rem; }
 
 /* ---- Cards ---- */
@@ -147,13 +149,13 @@ svg { display: block; }
 }
 .card svg { position: absolute; }
 
-.cross .card { position: absolute; width: 11.4rem; height: 15.8rem; }
-.cross .card .rank { font-size: 7rem; line-height: 7rem; top: .5rem; left: .9rem; }
-.cross .card svg { width: 6.8rem; height: 6.8rem; right: .7rem; bottom: .7rem; }
-.cross .c2 { left: -5.7rem; top: .4rem; }
-.cross .c1 { left: -19.8rem; top: 12.4rem; }
-.cross .c3 { left: 8.4rem; top: 12.4rem; }
-.cross .c0 { left: -5.7rem; top: 17.4rem; }
+.cross .card { position: absolute; width: 10.4rem; height: 13.9rem; }
+.cross .card .rank { font-size: 7rem; line-height: 6.4rem; top: .3rem; left: .7rem; }
+.cross .card svg { width: 6.4rem; height: 6.4rem; right: .5rem; bottom: .5rem; }
+.cross .c2 { left: -5.2rem; top: 9.8rem; }
+.cross .c1 { left: -19rem; top: 16.9rem; }
+.cross .c3 { left: 8.6rem; top: 16.9rem; }
+.cross .c0 { left: -5.2rem; top: 24rem; }
 .cross .card.sliding { transition: transform .6s ease-out; }
 /* Wait for the last card to land before showing who won. */
 .cross .card.won { animation: won .01s .6s both; }
@@ -163,14 +165,13 @@ svg { display: block; }
 
 /* ---- Bidding ---- */
 
-/* The turned-up card, beside whoever deals. Pat's and Rhonda's piles make room. */
-.bidding .at0 { left: -5.7rem; top: 6.2rem; }
-.bidding .at1 { left: -34.2rem; top: 8.6rem; }
-.bidding .at2 { left: -5.7rem; top: .8rem; }
-.bidding .at3 { left: 22.8rem; top: 6.6rem; }
-.bidding .s1.dealing .pile { left: -21.8rem; top: 12.4rem; }
-.bidding .s3.dealing .pile { left: 9.4rem; top: 12.4rem; }
-.bidding .s0 .name { top: 13.6rem; }
+/* The turned-up card, beside whoever deals. */
+.bidding .at0 { left: -5.2rem; top: 12.6rem; }
+.bidding .at1 { left: -21.2rem; top: 12.6rem; }
+.bidding .at2 { left: 5.6rem; top: .4rem; }
+.bidding .at3 { left: 10.8rem; top: 12.6rem; }
+.bidding .s2.dealing .name { left: 16.8rem; }
+.bidding .s0 .name { top: 18.8rem; }
 .bidding .s0 .name .sub { display: block; margin-left: 0; }
 .bidding .down { opacity: .45; }
 
@@ -225,17 +226,16 @@ svg { display: block; }
 
 #hand {
   flex: none;
-  height: 26.4rem;
+  height: 22rem;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 1rem;
 }
-#hand .card { width: 18.2rem; height: 24.4rem; margin: 0 .8rem; border-radius: 1.8rem; }
-#hand .card .rank { font-size: 12rem; line-height: 11rem; top: .8rem; left: 1.2rem; }
-#hand .card svg { width: 11rem; height: 11rem; right: 1rem; bottom: 1.2rem; }
+#hand .card { width: 18.2rem; height: 20.4rem; margin: 0 .8rem; border-radius: 1.8rem; }
+#hand .card .rank { font-size: 12rem; line-height: 10rem; top: .5rem; left: 1.2rem; }
+#hand .card svg { width: 9.4rem; height: 9.4rem; right: .9rem; bottom: .8rem; }
 #hand.six .card { width: 15.4rem; }
-#hand.six .card svg { width: 10rem; height: 10rem; }
 #hand .card.dim { background: #a6b1aa; }
 #hand .note { align-self: center; font-size: 4.4rem; text-align: center; }
 
@@ -249,3 +249,5 @@ svg { display: block; }
 .result .button { display: inline-flex; height: 13rem; min-width: 42rem; margin-top: 5rem; font-size: 6rem; }
 .result .choices { display: flex; justify-content: center; margin-top: 5rem; }
 .result .choices .button { margin: 0 2rem; min-width: 38rem; font-size: 5rem; }
+.teams .face { position: relative; display: inline-block; width: 20rem; height: 20rem; }
+.teams + .head { margin-top: 1rem; }
