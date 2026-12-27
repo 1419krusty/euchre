@@ -87,6 +87,12 @@
     return g;
   }
 
+  // How the cards go round the table: twos and threes, swapped the second time
+  // round so that everyone ends up with five.
+  function packets(dealer) {
+    return [2, 3, 2, 3, 3, 2, 3, 2].map(function (count, i) { return { seat: (dealer + 1 + i) % 4, count: count }; });
+  }
+
   function deal(g, deck) {
     g.hands = [[], [], [], []];
     for (var i = 0; i < 20; i++) { g.hands[i % 4].push(deck[i]); }
@@ -233,7 +239,7 @@
     SUITS: SUITS, RANKS: RANKS, SAME_COLOR: SAME_COLOR, WIN_SCORE: WIN_SCORE,
     rankOf: rankOf, printedSuit: printedSuit, suitOf: suitOf, power: power, beats: beats,
     team: team, partnerOf: partnerOf, leftOf: leftOf, isRight: isRight, isLeft: isLeft,
-    winningIndex: winningIndex, fullDeck: fullDeck, newGame: newGame, deal: deal,
+    winningIndex: winningIndex, fullDeck: fullDeck, newGame: newGame, packets: packets, deal: deal,
     pass: pass, call: call, discard: discard, play: play, collect: collect, nextHand: nextHand,
     legalCards: legalCards, callableSuits: callableSuits, mustCall: mustCall,
     scoreHand: scoreHand, viewFor: viewFor

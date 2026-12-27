@@ -11,6 +11,8 @@
   var AFTER_CALL = 2600;       // time to read who called trump
   var TRICK_STAYS = 3000;      // includes the last card sliding in
   var SLIDE = 600;             // a played card's trip to the table; style.css matches
+  var DEAL_START = 700;        // before the first cards leave the deck
+  var DEAL_PACKET = 620;       // each two or three cards; their trip is .55s in style.css
   var IGNORE_TAPS = 450;       // after the screen changes, so a double tap is harmless
 
   var SAVE_KEY = 'euchre-game-1';
@@ -27,6 +29,7 @@
   var game = null;
   var calling = null;          // suit he picked, before saying alone or not
   var restarting = false;      // asking whether to start over
+  var dealt = null;            // while dealing: how many packets are out
   var timer = null;
   var changedAt = 0;
 
@@ -109,24 +112,36 @@
     return html;
   }
 
+  // How many cards a player has so far.
+  function held(seat) {
+    if (dealt === null) { return game.hands[seat].length; }
+    return E.packets(game.dealer).slice(0, dealt).reduce(function (n, p) { return n + (p.seat === seat ? p.count : 0); }, 0);
+  }
+
   // Each player's face, name and pile. His own spot is empty unless he deals.
   function players() {
     return [0, 1, 2, 3].map(function (seat) {
       if (seat === 0) {
-        return game.dealer === 0 ? '<div class="player s0' + (game.turn === 0 && game.phase !== 'trickEnd' ? ' turn' : '') +
+        return game.dealer === 0 ? '<div class="player s0' + (game.turn === 0 && game.phase !== 'trickEnd' && dealt === null ? ' turn' : '') +
           '"><div class="name">You<div class="sub">Dealer</div></div></div>' : '';
       }
       var sub = [];
       if (game.dealer === seat) { sub.push('Dealer'); }
       if (game.sitting === seat) { sub.push('Sitting out'); }
       else if (bidding() && game.said[seat] === 'pass') { sub.push('Passed'); }
-      var turn = game.turn === seat && game.phase !== 'trickEnd';
+      var turn = game.turn === seat && game.phase !== 'trickEnd' && dealt === null;
       return '<div class="player s' + seat + (turn ? ' turn' : '') + (game.sitting === seat ? ' out' : '') +
         (game.dealer === seat ? ' dealing' : '') + '">' +
         faceAt(seat) +
         '<div class="name">' + nameAt(seat) + (sub.length ? '<div class="sub">' + sub.join('<br>') + '</div>' : '') + '</div>' +
-        '<div class="pile">' + backs(game.hands[seat].length) + '</div></div>';
+        '<div class="pile">' + backs(held(seat)) + '</div></div>';
     });
+  }
+
+  // The deck sits where the turned-up card will be.
+  function drawDealing() {
+    return '<div class="cross bidding">' + players().join('') + '<div class="back deck at' + game.dealer + '"></div></div>' +
+      '<div class="message">' + (game.dealer === 0 ? 'You are dealing' : nameAt(game.dealer) + ' is dealing') + '</div>';
   }
 
   function drawBidding() {
@@ -197,6 +212,12 @@
       hand.innerHTML = '<div class="note">' + nameAt(2) + ' is playing alone.<br>You sit this one out.</div>';
       return;
     }
+    if (dealt !== null) {
+      // Each card appears in its final place, so nothing shifts about.
+      hand.className = '';
+      hand.innerHTML = sortedHand(g.hands[0], null).map(function (c, i) { return cardHtml(c, i < held(0) ? '' : 'waiting'); }).join('');
+      return;
+    }
     var myPlay = g.turn === 0 && g.phase === 'play', myDiscard = g.turn === 0 && g.phase === 'discard';
     var legal = myPlay ? E.legalCards(g, 0) : g.hands[0];
     hand.className = g.hands[0].length > 5 ? 'six' : '';
@@ -256,7 +277,7 @@
     var over = game.phase === 'handEnd' || game.phase === 'gameEnd' || game.fresh || restarting;
     document.body.className = over ? 'over' : '';
     drawTop();
-    el('table').innerHTML = restarting ? drawRestart() : game.fresh ? drawTeams() : over ? drawResult() : bidding() ? drawBidding() : drawPlay();
+    el('table').innerHTML = restarting ? drawRestart() : game.fresh ? drawTeams() : over ? drawResult() : dealt !== null ? drawDealing() : bidding() ? drawBidding() : drawPlay();
     drawHand();
     changedAt = Date.now();
   }
@@ -270,15 +291,40 @@
       from = pile.length ? pile[pile.length - 1] : document.querySelector('.s' + seat + ' .pile');
       from = from.getBoundingClientRect();
     }
-    var to = card.getBoundingClientRect();
-    var scale = (from.width || to.width * 0.6) / to.width;
-    card.style.transformOrigin = '0 0';
-    card.style.transform = 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + scale + ')';
-    card.style.zIndex = 3;
-    card.getBoundingClientRect();            // makes the browser start from there
-    card.classList.add('sliding');
-    card.style.transform = 'none';
-    setTimeout(function () { card.style.zIndex = ''; }, SLIDE);
+    glide([card], from, 0, 'sliding');
+  }
+
+  // Moves cards from one spot on the screen to where they are now, setting off
+  // spread apart by `fan` so they can be counted on the way.
+  function glide(cards, from, fan, cls) {
+    cards.forEach(function (card, i) {
+      var to = card.getBoundingClientRect();
+      var scale = (from.width || to.width * 0.6) / to.width;
+      card.style.transformOrigin = '0 0';
+      card.style.transform = 'translate(' + (from.left + i * fan - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + scale + ')';
+      card.style.zIndex = 3;
+      card.getBoundingClientRect();            // makes the browser start from there
+      card.classList.add(cls);
+      card.style.transform = 'none';
+      setTimeout(function () { card.style.zIndex = ''; }, SLIDE);
+    });
+  }
+
+  // Sends out the next two or three cards, or turns up the top card.
+  function dealMore() {
+    var packet = E.packets(game.dealer)[dealt], before;
+    if (!packet) {
+      dealt = null;
+      update();
+      document.querySelector('.cross .up').classList.add('turning');
+      return;
+    }
+    before = held(packet.seat);
+    dealt++;
+    update();
+    var deck = document.querySelector('.deck').getBoundingClientRect();
+    var cards = document.querySelectorAll(packet.seat === 0 ? '#hand .card' : '.s' + packet.seat + ' .back');
+    glide([].slice.call(cards, before, before + packet.count), deck, deck.width * 0.45, 'dealt');
   }
 
   /* ---- Moving the game along ---- */
@@ -289,7 +335,9 @@
     var g = game;
     if (restarting || g.fresh) { return; }
     if (g.phase === 'handEnd' || g.phase === 'gameEnd') { return; }
-    if (g.phase === 'trickEnd') {
+    if (dealt !== null) {
+      timer = setTimeout(dealMore, dealt ? DEAL_PACKET : DEAL_START);
+    } else if (g.phase === 'trickEnd') {
       timer = setTimeout(function () { E.collect(game); update(); }, TRICK_STAYS);
     } else if (g.turn !== 0) {
       var pause = g.phase === 'discard' || justCalled() ? AFTER_CALL : COMPUTER_MOVE;
@@ -304,7 +352,7 @@
 
   function update() { save(); draw(); schedule(); }
 
-  function startGame() { game = E.newGame(random); game.fresh = true; calling = null; restarting = false; update(); }
+  function startGame() { game = E.newGame(random); game.fresh = true; calling = null; dealt = null; restarting = false; update(); }
 
   function random() {
     if (root.crypto && root.crypto.getRandomValues) {
@@ -319,9 +367,9 @@
     call: function (how) { var s = calling; calling = null; E.call(game, s, how === 'alone'); },
     discard: function (card) { E.discard(game, card); },
     play: function (card) { E.play(game, card); },
-    next: function () { E.nextHand(game, random); },
+    next: function () { E.nextHand(game, random); dealt = 0; },
     again: startGame,
-    begin: function () { game.fresh = false; },
+    begin: function () { game.fresh = false; dealt = 0; },
     restart: function () { restarting = true; },
     keep: function () { restarting = false; }
   };

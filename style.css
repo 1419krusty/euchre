@@ -177,6 +177,14 @@ svg { display: block; }
 .bidding .s0 .name .sub { display: block; margin-left: 0; }
 .bidding .down { opacity: .45; }
 
+/* ---- Dealing ---- */
+
+.cross .deck { width: 10.4rem; height: 13.9rem; border-radius: 1.2rem; box-shadow: 0 0 0 .1rem #000, .3rem .3rem 0 #fff, .4rem .4rem 0 #000, .7rem .7rem 0 #fff, .8rem .8rem 0 #000; }
+.dealt { transition: transform .55s ease-in-out; }
+.waiting { visibility: hidden; }
+.cross .card.turning { animation: turnup .35s ease-out both; }
+@keyframes turnup { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 /* ---- Message and buttons ---- */
 
 .message {

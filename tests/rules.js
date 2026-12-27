@@ -105,6 +105,14 @@ eq(E.scoreHand(1, true, [1, 4]), { team: 1, points: 1, kind: 'made' }, '4 alone'
 eq(E.scoreHand(0, false, [2, 3]), { team: 1, points: 2, kind: 'euchre' }, 'euchred');
 eq(E.scoreHand(3, true, [3, 2]), { team: 0, points: 2, kind: 'euchre' }, 'euchred alone');
 
+// Dealing in twos and threes
+eq(E.packets(3).map(function (p) { return p.count; }), [2, 3, 2, 3, 3, 2, 3, 2], 'twos and threes');
+[0, 1, 2, 3].forEach(function (dealer) {
+  var got = [0, 0, 0, 0], order = E.packets(dealer);
+  order.forEach(function (p) { got[p.seat] += p.count; });
+  eq([got, order[0].seat, order[7].seat], [[5, 5, 5, 5], (dealer + 1) % 4, dealer], 'everyone gets five, dealer last');
+});
+
 // Which animation a hand earns
 var mood = this.EuchreParty.moodOf;
 function hand(maker, alone, tricks) { return mood({ maker: maker, alone: alone, tricks: tricks, result: E.scoreHand(maker, alone, tricks) }); }
