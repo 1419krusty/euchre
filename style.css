@@ -135,6 +135,32 @@ svg { display: block; }
 .s0 .name { right: 6.6rem; top: 32.4rem; min-width: 13.6rem; }
 .s0 .name .sub { display: inline; margin-left: 1rem; }
 
+/* What a player says on calling trump. The tail points at their picture. */
+.bubble {
+  position: absolute;
+  padding: .5rem 1.6rem .6rem;
+  border-radius: 1.8rem;
+  background: #fff;
+  color: #000;
+  font-size: 3.2rem;
+  line-height: 3.2rem;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+.bubble:after {
+  content: "";
+  position: absolute;
+  border: 1.2rem solid transparent;
+}
+.bubble.b1 { left: -49.7rem; bottom: -8.1rem; }
+.bubble.b3 { right: -49.7rem; bottom: -8.1rem; }
+.bubble.b1:after, .bubble.b3:after { top: 100%; margin-top: -.1rem; border-top-color: #fff; border-bottom: 0; }
+.bubble.b1:after { left: 6rem; }
+.bubble.b3:after { right: 6rem; }
+.bubble.b2 { left: 0; top: 11.4rem; transform: translateX(-50%); }
+.bubble.b2:after { left: 50%; bottom: 100%; margin: 0 0 -.1rem -1.2rem; border-bottom-color: #fff; border-top: 0; }
+
 /* ---- Cards ---- */
 
 .card {

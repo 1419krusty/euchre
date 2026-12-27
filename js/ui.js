@@ -180,6 +180,22 @@
     return game.phase === 'play' && !game.played.length && !game.trick.length;
   }
 
+  // What the caller says, in a bubble by their picture until the first card is
+  // played. Which saying depends only on the hand, so it stays put when redrawn.
+  function bubble() {
+    var g = game, suit = SUIT_NAMES[g.trump], sayings;
+    if (g.maker === 0 || !(g.phase === 'discard' || justCalled())) { return ''; }
+    if (g.trump !== E.printedSuit(g.upcard)) {
+      sayings = ['Let\u2019s go<br>' + suit];                      // nothing turned up to point at
+    } else if (E.partnerOf(g.maker) === g.dealer) {
+      sayings = [suit + ' from<br>my partner', 'That\u2019s trump!'];
+    } else {
+      sayings = ['That\u2019s trump!', 'Let\u2019s go<br>' + suit];
+    }
+    var pick = g.score[0] + g.score[1] + g.dealer + E.RANKS.indexOf(E.rankOf(g.upcard));
+    return '<div class="bubble b' + g.maker + '">' + sayings[pick % sayings.length] + '</div>';
+  }
+
   function drawPlay() {
     var g = game, message, yours = false;
     var cards = g.trick.map(function (p) {
@@ -200,7 +216,7 @@
     } else {
       message = justCalled() ? calledText() : '';
     }
-    return '<div class="cross">' + players().join('') + cards + '</div>' +
+    return '<div class="cross">' + players().join('') + cards + bubble() + '</div>' +
       '<div class="message' + (yours ? ' yours' : g.phase === 'trickEnd' ? ' won' : '') + '">' + message + '</div>';
   }
 
