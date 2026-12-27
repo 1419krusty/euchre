@@ -206,7 +206,13 @@
     }).join('');
   }
 
-  function points(n) { return n + (n === 1 ? ' point' : ' points'); }
+  // What the hand was worth. Our two one-point sayings take turns as our score
+  // goes up, so the words stay put if the screen is drawn again.
+  function worth(g) {
+    var us = g.result.team === 0, n = g.result.points;
+    if (n > 1) { return (us ? 'We' : 'They') + ' get ' + n + ' points'; }
+    return !us ? 'One they get' : g.score[0] % 2 ? 'One we get' : 'That\u2019s one for the good guys';
+  }
 
   function drawResult() {
     var g = game, r = g.result, us = r.team === 0, over = g.phase === 'gameEnd', head, detail;
@@ -222,7 +228,7 @@
       head = us ? 'We won the game!' : 'They won the game';
       detail = detail + '<br>Final score: ' + g.score[0] + ' to ' + g.score[1];
     } else {
-      head = side + ' get ' + points(r.points);
+      head = worth(g);
       if (mood) {
         detail += '<br>' + head;
         head = PARTY.title(mood);
