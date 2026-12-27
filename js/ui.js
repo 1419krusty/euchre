@@ -12,6 +12,7 @@
   var SLOW_CHANCE = 0.1;       // at most once a hand someone dawdles,
   var TEASE_AFTER = 2000;      // another player says so,
   var TEASE_STAYS = 2500;      // and there is time to read it before they move
+  var LINGER = 800;            // the ring stays on whoever just bid before moving on
   var AFTER_CALL = 2600;       // time to read who called trump
   var TRICK_STAYS = 3000;      // includes the last card sliding in
   var SLIDE = 600;             // a played card's trip to the table; style.css matches
@@ -33,6 +34,7 @@
   var game = null;
   var calling = null;          // suit he picked, before saying alone or not
   var restarting = false;      // asking whether to start over
+  var lingering = null;        // who has just bid, until the next turn begins
   var dealt = null;            // while dealing: how many packets are out
   var timer = null;
   var changedAt = 0;
@@ -122,19 +124,24 @@
     return E.packets(game.dealer).slice(0, dealt).reduce(function (n, p) { return n + (p.seat === seat ? p.count : 0); }, 0);
   }
 
+  // Whose picture has the yellow ring.
+  function ringed() {
+    if (lingering !== null) { return lingering; }
+    return game.phase === 'trickEnd' || dealt !== null ? null : game.turn;
+  }
+
   // Each player's face, name and pile. His own spot is empty unless he deals.
   function players() {
     return [0, 1, 2, 3].map(function (seat) {
       if (seat === 0) {
-        return game.dealer === 0 ? '<div class="player s0' + (game.turn === 0 && game.phase !== 'trickEnd' && dealt === null ? ' turn' : '') +
+        return game.dealer === 0 ? '<div class="player s0' + (ringed() === 0 ? ' turn' : '') +
           '"><div class="name">You<div class="sub">Dealer</div></div></div>' : '';
       }
       var sub = [];
       if (game.dealer === seat) { sub.push('Dealer'); }
       if (game.sitting === seat) { sub.push('Sitting out'); }
       else if (bidding() && game.said[seat] === 'pass') { sub.push('Passed'); }
-      var turn = game.turn === seat && game.phase !== 'trickEnd' && dealt === null;
-      return '<div class="player s' + seat + (turn ? ' turn' : '') + (game.sitting === seat ? ' out' : '') +
+      return '<div class="player s' + seat + (ringed() === seat ? ' turn' : '') + (game.sitting === seat ? ' out' : '') +
         (game.dealer === seat ? ' dealing' : '') + '">' +
         faceAt(seat) +
         '<div class="name">' + nameAt(seat) + (sub.length ? '<div class="sub">' + sub.join('<br>') + '</div>' : '') + '</div>' +
@@ -182,6 +189,7 @@
     html = '<div class="cross bidding">' + p[0] + p[1] + p[2] + p[3] +
       cardHtml(g.upcard, 'up at' + g.dealer + (first ? '' : ' down')) + passed() + '</div>';
 
+    if (lingering !== null) { return html; }
     if (g.turn !== 0) {
       return html + '<div class="message">' + nameAt(g.turn) + ' is thinking&hellip;</div>';
     }
@@ -249,6 +257,8 @@
     }).join('');
     if (g.phase === 'trickEnd') {
       message = g.trickWinner === 0 ? 'You take the trick' : nameAt(g.trickWinner) + ' takes the trick';
+    } else if (lingering !== null) {
+      message = calledText();
     } else if (g.phase === 'discard' && g.turn === 0) {
       message = (g.maker === 0 ? '' : nameAt(g.maker) + ' ordered it up' + (g.alone ? ', alone' : '') + '. ') +
         'Tap a card to discard';
@@ -279,7 +289,8 @@
       hand.innerHTML = sortedHand(g.hands[0], null).map(function (c, i) { return cardHtml(c, i < held(0) ? '' : 'waiting'); }).join('');
       return;
     }
-    var myPlay = g.turn === 0 && g.phase === 'play', myDiscard = g.turn === 0 && g.phase === 'discard';
+    var mine = g.turn === 0 && lingering === null && !restarting;
+    var myPlay = mine && g.phase === 'play', myDiscard = mine && g.phase === 'discard';
     var legal = myPlay ? E.legalCards(g, 0) : g.hands[0];
     hand.className = g.hands[0].length > 5 ? 'six' : '';
     hand.innerHTML = sortedHand(g.hands[0], g.trump).map(function (c) {
@@ -393,6 +404,7 @@
 
   function computerMove() {
     var seat = game.turn, playing = game.phase === 'play';
+    if (bidding()) { lingering = seat; }
     AI.act(game, random);
     update();
     if (playing) { slide(seat); }
@@ -406,11 +418,13 @@
     if (g.phase === 'handEnd' || g.phase === 'gameEnd') { return; }
     if (dealt !== null) {
       timer = setTimeout(dealMore, dealt ? DEAL_PACKET : DEAL_START);
+    } else if (lingering !== null) {
+      timer = setTimeout(function () { lingering = null; update(); }, LINGER);
     } else if (g.phase === 'trickEnd') {
       timer = setTimeout(function () { E.collect(game); update(); }, TRICK_STAYS);
     } else if (g.turn !== 0) {
       if (g.phase === 'discard' || justCalled()) {
-        timer = setTimeout(computerMove, AFTER_CALL);
+        timer = setTimeout(computerMove, g.phase === 'discard' ? AFTER_CALL - LINGER : AFTER_CALL);
       } else if (!g.teased && random() < SLOW_CHANCE) {
         timer = setTimeout(function () {
           tease();
@@ -424,7 +438,7 @@
 
   function update() { save(); draw(); schedule(); }
 
-  function startGame() { game = E.newGame(random); game.fresh = true; calling = null; dealt = null; restarting = false; update(); }
+  function startGame() { game = E.newGame(random); game.fresh = true; calling = null; dealt = null; lingering = null; restarting = false; update(); }
 
   function random() {
     if (root.crypto && root.crypto.getRandomValues) {
@@ -434,9 +448,9 @@
   }
 
   var actions = {
-    pass: function () { E.pass(game); },
+    pass: function () { E.pass(game); lingering = 0; },
     pick: function (suit) { calling = suit; },
-    call: function (how) { var s = calling; calling = null; E.call(game, s, how === 'alone'); },
+    call: function (how) { var s = calling; calling = null; E.call(game, s, how === 'alone'); lingering = 0; },
     discard: function (card) { E.discard(game, card); },
     play: function (card) { E.play(game, card); },
     next: function () { E.nextHand(game, random); game.teased = false; dealt = 0; },
