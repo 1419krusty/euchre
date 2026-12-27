@@ -60,12 +60,14 @@
     '{mouth}');
 
   // The build Perry, Clare and Chris share: shoulders, neck, ears and head.
+  // A thick neck comes with a wider jaw.
   function man(shirt, skin, shade, thickNeck) {
     return '<path d="M9 100c2-16 17-22 41-22s39 6 41 22z" fill="' + shirt + '"/>' +
       (thickNeck ? '<path d="M31 58h38l3 24c-8 8-36 8-44 0z" fill="' + shade + '"/>'
         : '<path d="M40 68h20v13c-5 6-15 6-20 0z" fill="' + shade + '"/>') +
       '<ellipse cx="26" cy="50" rx="4.500" ry="7" fill="' + shade + '"/><ellipse cx="74" cy="50" rx="4.500" ry="7" fill="' + shade + '"/>' +
-      '<path d="M50 14c-17 0-24 13-24 32 0 20 10 33 24 33s24-13 24-33c0-19-7-32-24-32z" fill="' + skin + '"/>' +
+      '<path d="M50 14c-17 0-24 13-24 32 ' + (thickNeck ? '0 20 10 33 24 33s24-13 24-33' : '0 18 12 32 24 32s24-14 24-32') +
+        'c0-19-7-32-24-32z" fill="' + skin + '"/>' +
       '<path d="M50 49c-2.500 5-2.500 8 0 8s3.500-1 3.500-2" fill="none" stroke="' + shade + '" stroke-width="2" stroke-linecap="round"/>';
   }
   function brows(color, y) {
@@ -73,24 +75,21 @@
       '" stroke-width="2.800" stroke-linecap="round"/>';
   }
 
-  // Light creases beside the mouth and under the eyes, for Perry's forties.
-  function lines(color) {
-    return '<path d="M37 58.500c-1.500 2-2 4-1.500 6M63 58.500c1.500 2 2 4 1.500 6M34.500 54.500c2.500 1.300 6 1.300 8.500 0M57 54.500c2.500 1.300 6 1.300 8.500 0M44 35.500c4-.8 8-.8 12 0"' +
-      ' fill="none" stroke="' + color + '" stroke-width="1.400" stroke-linecap="round"/>';
+  function cheeks(color) {
+    return '<g fill="' + color + '" opacity=".4"><circle cx="34.500" cy="59" r="4.500"/><circle cx="65.500" cy="59" r="4.500"/></g>';
   }
 
-  // Perry: forties, short dark hair.
+  // Perry: forties but youthful, short dark hair.
   var perry = face('#bfe3bd', man('#7a2f3a', '#f3c9aa', '#dba988') +
-    '<path d="M25 47c-3-24 8-37 26-37 17 0 27 13 24 37-2-3-3-8-4-14-5-1-9-4-12-7-8 5-20 7-29 6-2 5-3 11-5 15z" fill="#2b211c"/>' +
-    '<path d="M36 17c6-4 15-5 22-2" fill="none" stroke="#4a3a32" stroke-width="2" stroke-linecap="round"/>' +
-    brows('#2b211c', 40.5) + eye(39, 47.5, '#5a3d28') + eye(61, 47.5, '#5a3d28') + lines('#d3a07f') + '{mouth}');
+    '<path d="M25.500 46c-4-21 4-35 19-37 4-3 9-3 12-1 15 1 22 16 18 38-2-3-3-7-3.500-12-3-1-6-3-8-6-3 3-7 4-10 4 1-1 1.500-2 1.500-3-6 4-14 5-22 4-3 3-5 7-7 13z" fill="#2b211c"/>' +
+    '<path d="M35 19c4-4 9-6 14-6M56 12c5 1 9 4 11 8" fill="none" stroke="#5a463c" stroke-width="2" stroke-linecap="round"/>' +
+    cheeks('#f08f80') + brows('#2b211c', 40) + eye(39, 47.5, '#5a3d28') + eye(61, 47.5, '#5a3d28') + '{mouth}');
 
   // Clare: forties but youthful, short light blond hair, thin rectangular glasses.
-  var clare = face('#d8cdf2', man('#3d7f8c', '#f8d5bd', '#e5b498').replace('0 20 10 33 24 33s24-13 24-33', '0 18 12 32 24 32s24-14 24-32') +
+  var clare = face('#d8cdf2', man('#3d7f8c', '#f8d5bd', '#e5b498') +
     '<path d="M25.500 45c-4-22 5-37 22-37 3-2 7-2 9 0 15 2 22 16 18 37-2-3-3-7-3.500-12-3-2-5-4-6-7-3 3-7 4-11 4 1-1 2-2 2-4-6 5-15 7-23 6-2 4-5 8-7.500 13z" fill="#f2d98b"/>' +
     '<path d="M34 20c3-5 8-7 14-7M55 13c5 1 9 4 11 8M40 23c5-1 9-3 12-6" fill="none" stroke="#fff0b8" stroke-width="2.200" stroke-linecap="round"/>' +
-    '<circle cx="34.500" cy="59" r="4.500" fill="#f29a94" opacity=".4"/><circle cx="65.500" cy="59" r="4.500" fill="#f29a94" opacity=".4"/>' +
-    brows('#c9a955', 39.5) + eye(39, 47.5, '#4f86ad') + eye(61, 47.5, '#4f86ad') +
+    cheeks('#f29a94') + brows('#c9a955', 39.5) + eye(39, 47.5, '#4f86ad') + eye(61, 47.5, '#4f86ad') +
     '<g fill="none" stroke="#3f454d" stroke-width="1.500"><g fill="#fff" fill-opacity=".16"><rect x="30" y="42.500" width="17.500" height="11" rx="1.800"/>' +
     '<rect x="52.500" y="42.500" width="17.500" height="11" rx="1.800"/></g><path d="M47.500 46c1.500-1.200 3.500-1.200 5 0M30 45.500l-3.500-1M70 45.500l3.500-1"/></g>' + '{mouth}');
 
