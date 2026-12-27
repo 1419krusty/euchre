@@ -162,7 +162,7 @@ svg { display: block; }
 .bubble.b2:after { left: 50%; bottom: 100%; margin: 0 0 -.1rem -1.2rem; border-bottom-color: #fff; border-top: 0; }
 
 /* The partner's when the middle may be in use: over their cards for a moment. */
-.bubble.aside { right: 6.4rem; top: 1.4rem; box-shadow: 0 0 0 .2rem #000; }
+.bubble.aside { right: 6.4rem; top: 5.1rem; transform: translateY(-50%); box-shadow: 0 0 0 .2rem #000; }
 .bubble.aside:after { left: 100%; top: 50%; margin: -1.2rem 0 0 -.1rem; border-left-color: #fff; border-right: 0; }
 
 /* ---- Cards ---- */

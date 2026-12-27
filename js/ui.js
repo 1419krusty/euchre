@@ -148,12 +148,25 @@
       '<div class="message">' + (game.dealer === 0 ? 'You are dealing' : nameAt(game.dealer) + ' is dealing') + '</div>';
   }
 
+  // Whoever has just passed says so, until the next player bids.
+  function passed() {
+    var seat = (game.turn + 3) % 4;
+    // The dealer's pass opens round two, which clears what everyone said.
+    var pass = game.said[seat] === 'pass' || (game.phase === 'bid2' && seat === game.dealer);
+    return pass && seat !== 0 ? aside(seat, 'Pass') : '';
+  }
+
+  // A bubble that leaves the middle of the table clear.
+  function aside(seat, words) {
+    return '<div class="bubble ' + (seat === 2 ? 'aside' : 'b' + seat) + '">' + words + '</div>';
+  }
+
   function drawBidding() {
     var g = game, first = g.phase === 'bid1', upSuit = E.printedSuit(g.upcard);
     var p = players(), html;
     // The turned-up card lies beside the dealer.
     html = '<div class="cross bidding">' + p[0] + p[1] + p[2] + p[3] +
-      cardHtml(g.upcard, 'up at' + g.dealer + (first ? '' : ' down')) + '</div>';
+      cardHtml(g.upcard, 'up at' + g.dealer + (first ? '' : ' down')) + passed() + '</div>';
 
     if (g.turn !== 0) {
       return html + '<div class="message">' + nameAt(g.turn) + ' is thinking&hellip;</div>';
@@ -211,8 +224,9 @@
     if (!seat) { return; }
     g.teased = true;
     save();
-    document.querySelector('.cross').insertAdjacentHTML('beforeend',
-      '<div class="bubble ' + (seat === 2 ? 'aside' : 'b' + seat) + '">It\u2019s a<br>today game</div>');
+    var said = document.querySelector('.bubble');
+    if (said) { said.parentNode.removeChild(said); }
+    document.querySelector('.cross').insertAdjacentHTML('beforeend', aside(seat, 'It\u2019s a<br>today game'));
   }
 
   function drawPlay() {
