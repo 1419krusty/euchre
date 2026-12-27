@@ -73,7 +73,7 @@
       '" stroke-width="2.800" stroke-linecap="round"/>';
   }
 
-  // Light creases beside the mouth and under the eyes, for the forties.
+  // Light creases beside the mouth and under the eyes, for Perry's forties.
   function lines(color) {
     return '<path d="M37 58.500c-1.500 2-2 4-1.500 6M63 58.500c1.500 2 2 4 1.500 6M34.500 54.500c2.500 1.300 6 1.300 8.500 0M57 54.500c2.500 1.300 6 1.300 8.500 0M44 35.500c4-.8 8-.8 12 0"' +
       ' fill="none" stroke="' + color + '" stroke-width="1.400" stroke-linecap="round"/>';
@@ -85,11 +85,12 @@
     '<path d="M36 17c6-4 15-5 22-2" fill="none" stroke="#4a3a32" stroke-width="2" stroke-linecap="round"/>' +
     brows('#2b211c', 40.5) + eye(39, 47.5, '#5a3d28') + eye(61, 47.5, '#5a3d28') + lines('#d3a07f') + '{mouth}');
 
-  // Clare: forties, short light blond hair, thin rectangular glasses.
-  var clare = face('#d8cdf2', man('#3d7f8c', '#f8d5bd', '#e5b498') +
-    '<path d="M26 44c-3-20 7-33 25-33 17 0 26 12 23 33-2-3-3-7-4-11-3-3-5-6-6-9-4 3-8 4-12 4 1-1 2-2 2-4-6 4-15 6-22 5-2 5-4 10-6 15z" fill="#f2d98b"/>' +
-    '<path d="M35 20c4-4 9-6 14-6M55 15c4 1 7 3 9 6" fill="none" stroke="#fff0b8" stroke-width="2.200" stroke-linecap="round"/>' +
-    brows('#c9a955', 39.5) + eye(39, 47.5, '#4f86ad') + eye(61, 47.5, '#4f86ad') + lines('#dcab8e') +
+  // Clare: forties but youthful, short light blond hair, thin rectangular glasses.
+  var clare = face('#d8cdf2', man('#3d7f8c', '#f8d5bd', '#e5b498').replace('0 20 10 33 24 33s24-13 24-33', '0 18 12 32 24 32s24-14 24-32') +
+    '<path d="M25.500 45c-4-22 5-37 22-37 3-2 7-2 9 0 15 2 22 16 18 37-2-3-3-7-3.500-12-3-2-5-4-6-7-3 3-7 4-11 4 1-1 2-2 2-4-6 5-15 7-23 6-2 4-5 8-7.500 13z" fill="#f2d98b"/>' +
+    '<path d="M34 20c3-5 8-7 14-7M55 13c5 1 9 4 11 8M40 23c5-1 9-3 12-6" fill="none" stroke="#fff0b8" stroke-width="2.200" stroke-linecap="round"/>' +
+    '<circle cx="34.500" cy="59" r="4.500" fill="#f29a94" opacity=".4"/><circle cx="65.500" cy="59" r="4.500" fill="#f29a94" opacity=".4"/>' +
+    brows('#c9a955', 39.5) + eye(39, 47.5, '#4f86ad') + eye(61, 47.5, '#4f86ad') +
     '<g fill="none" stroke="#3f454d" stroke-width="1.500"><g fill="#fff" fill-opacity=".16"><rect x="30" y="42.500" width="17.500" height="11" rx="1.800"/>' +
     '<rect x="52.500" y="42.500" width="17.500" height="11" rx="1.800"/></g><path d="M47.500 46c1.500-1.200 3.500-1.200 5 0M30 45.500l-3.500-1M70 45.500l3.500-1"/></g>' + '{mouth}');
 
