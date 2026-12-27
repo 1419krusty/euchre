@@ -7,7 +7,8 @@
   var E = root.Euchre, AI = root.EuchreAI, FACES = root.EuchreFaces, PARTY = root.EuchreParty;
 
   // Pace, in milliseconds.
-  var COMPUTER_MOVE = 1200;
+  var THINK_LEAST = 1200;      // the others take a different time for each move
+  var THINK_MOST = 3000;
   var AFTER_CALL = 2600;       // time to read who called trump
   var TRICK_STAYS = 3000;      // includes the last card sliding in
   var SLIDE = 600;             // a played card's trip to the table; style.css matches
@@ -356,7 +357,7 @@
     } else if (g.phase === 'trickEnd') {
       timer = setTimeout(function () { E.collect(game); update(); }, TRICK_STAYS);
     } else if (g.turn !== 0) {
-      var pause = g.phase === 'discard' || justCalled() ? AFTER_CALL : COMPUTER_MOVE;
+      var pause = g.phase === 'discard' || justCalled() ? AFTER_CALL : THINK_LEAST + random() * (THINK_MOST - THINK_LEAST);
       timer = setTimeout(function () {
         var seat = game.turn, playing = game.phase === 'play';
         AI.act(game, random);
