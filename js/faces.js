@@ -90,17 +90,15 @@
     '<path d="M35 20c4-4 9-6 14-6M55 15c4 1 7 3 9 6" fill="none" stroke="#fff0b8" stroke-width="2.200" stroke-linecap="round"/>' +
     brows('#c9a955', 40.5) + eye(39, 47.5, '#4f86ad') + eye(61, 47.5, '#4f86ad') + lines('#dcab8e') + '{mouth}');
 
-  // Chris: fifties, bald, squinting eyes with creases at the corners.
+  // Chris: fifties but youthful, bald, squinting eyes.
   function squint(x) {
-    return '<path d="M' + (x - 6) + ' 48.500c3-3 9-3 12 0-3 1.800-9 1.800-12 0z" fill="#fff"/><circle cx="' + x + '" cy="48" r="1.700" fill="#2d3b44"/>' +
-      '<path d="M' + (x - 6.5) + ' 48.700c3-3.600 10-3.600 13 0" fill="none" stroke="#6b4634" stroke-width="2" stroke-linecap="round"/>' +
-      '<path d="M' + (x - 5) + ' 52c3 1.500 7 1.500 10 0" fill="none" stroke="#cf9c7c" stroke-width="1.600" stroke-linecap="round"/>';
+    return '<path d="M' + (x - 6) + ' 48.500c3-3.400 9-3.400 12 0-3 2-9 2-12 0z" fill="#fff"/><circle cx="' + x + '" cy="48" r="1.900" fill="#3a5a6b"/>' +
+      '<path d="M' + (x - 6.5) + ' 48.700c3-4 10-4 13 0" fill="none" stroke="#5a3a2a" stroke-width="2.200" stroke-linecap="round"/>';
   }
-  var chris = face('#a9d9e0', man('#59616e', '#f1c3a2', '#d59f7e') +
-    '<ellipse cx="42" cy="22" rx="8" ry="3.600" fill="#fff" opacity=".5" transform="rotate(-16 42 22)"/>' +
-    '<path d="M40 31c6-1.500 14-1.500 20 0M42 35.500c5-1 11-1 16 0M29 47l-3-1.500M29 50l-3 .5M71 47l3-1.500M71 50l3 .5M37 60c-1.500 2-2 4-1.500 6M63 60c1.500 2 2 4 1.500 6"' +
-    ' fill="none" stroke="#d09b7a" stroke-width="1.600" stroke-linecap="round"/>' +
-    brows('#8a7566', 42.5) + squint(39) + squint(61) + '{mouth}');
+  var chris = face('#a9d9e0', man('#3f5f8f', '#f5cdb0', '#dda988') +
+    '<ellipse cx="42" cy="23" rx="8" ry="3.600" fill="#fff" opacity=".5" transform="rotate(-16 42 23)"/>' +
+    '<path d="M37 58.500c-1.200 2-1.600 3.500-1.300 5M63 58.500c1.200 2 1.600 3.500 1.300 5" fill="none" stroke="#dda988" stroke-width="1.300" stroke-linecap="round"/>' +
+    brows('#5f4636', 41) + squint(39) + squint(61) + '{mouth}');
 
   // Each mouth, happy then sad. The sad ones come with a tear.
   function frown(x, y, color) {
@@ -120,7 +118,7 @@
       frown(50, 63, '#a8524d') + tear(34, 54)],
     ['<path d="M41 63.500c4 6.500 14 6.500 18 0" fill="none" stroke="#b8545a" stroke-width="2.800" stroke-linecap="round"/>',
       frown(50, 63, '#b8545a') + tear(34, 54)],
-    ['<path d="M40 64c6 4.500 14 4.500 20 0" fill="none" stroke="#a04f48" stroke-width="2.800" stroke-linecap="round"/>',
+    ['<path d="M40 62.500c5 2 15 2 20 0-2 8.500-18 8.500-20 0z" fill="#fff" stroke="#a8524d" stroke-width="1.600" stroke-linejoin="round"/>',
       frown(50, 63, '#a04f48') + tear(33, 54)]
   ];
 
