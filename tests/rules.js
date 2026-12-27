@@ -112,7 +112,8 @@ eq(hand(1, false, [3, 2]), 'euchre', 'we euchre them');
 eq(hand(3, true, [3, 2]), 'euchre', 'we euchre their loner');
 eq(hand(0, false, [2, 3]), 'euchred', 'they euchre us');
 eq(hand(2, true, [2, 3]), 'euchred', 'our loner is euchred');
-eq([hand(0, true, [5, 0]), hand(2, true, [3, 2])], ['alone', 'alone'], 'we make it alone');
+eq([hand(0, true, [5, 0]), hand(2, true, [5, 0])], ['alone', 'alone'], 'we take all five alone');
+eq([hand(0, true, [3, 2]), hand(2, true, [4, 1])], ['', ''], 'just making it alone stays plain');
 eq(hand(2, false, [3, 2]), 'barely', 'we just make it');
 eq([hand(0, false, [4, 1]), hand(0, false, [5, 0]), hand(1, false, [2, 3]), hand(1, true, [0, 5])], ['', '', '', ''], 'ordinary hands stay plain');
 

@@ -312,7 +312,7 @@ svg { display: block; }
   100% { transform: rotate(-3deg) translateY(.4rem); }
 }
 
-/* Made it going alone: a trophy, sunbeams and stars */
+/* Took all five tricks alone: a trophy, sunbeams and stars */
 .rays { left: 50%; top: 24%; width: 130rem; height: 130rem; margin: -65rem 0 0 -65rem; opacity: .3; animation: turn 24s linear 1; }
 @keyframes turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .star { width: 6rem; height: 6rem; animation-name: twinkle; animation-fill-mode: both; animation-iteration-count: 2; }

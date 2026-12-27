@@ -49,7 +49,8 @@
     var r = g.result, weCalled = g.maker % 2 === 0;
     if (r.kind === 'euchre') { return r.team === 0 ? 'euchre' : 'euchred'; }
     if (!weCalled) { return ''; }
-    if (g.alone) { return 'alone'; }
+    // Going alone is only worth a party with all five tricks.
+    if (g.alone) { return r.kind === 'all' ? 'alone' : ''; }
     return g.tricks[0] === 3 ? 'barely' : '';
   }
 
