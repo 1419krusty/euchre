@@ -200,14 +200,16 @@
     return '<div class="bubble b' + g.maker + '">' + sayings[pick % sayings.length] + '</div>';
   }
 
-  // Another player hurries along whoever is taking too long.
+  // Another player hurries along whoever is taking too long, at most once a hand.
   function tease() {
     var g = game, others = [1, 2, 3].filter(function (seat) {
       // When the partner deals, their name takes up the room for seat 3's bubble.
       return seat !== g.turn && seat !== g.sitting && !(seat === 3 && bidding() && g.dealer === 2);
     });
     var seat = others[Math.floor(random() * others.length)];
-    if (!seat || document.querySelector('.bubble')) { return; }
+    if (!seat || g.teased) { return; }
+    g.teased = true;
+    save();
     document.querySelector('.cross').insertAdjacentHTML('beforeend',
       '<div class="bubble ' + (seat === 2 ? 'aside' : 'b' + seat) + '">It\u2019s a<br>today game</div>');
   }
@@ -409,7 +411,7 @@
     call: function (how) { var s = calling; calling = null; E.call(game, s, how === 'alone'); },
     discard: function (card) { E.discard(game, card); },
     play: function (card) { E.play(game, card); },
-    next: function () { E.nextHand(game, random); dealt = 0; },
+    next: function () { E.nextHand(game, random); game.teased = false; dealt = 0; },
     again: startGame,
     begin: function () { game.fresh = false; dealt = 0; },
     restart: function () { restarting = true; },
