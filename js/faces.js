@@ -26,7 +26,7 @@
     '<g fill="none" stroke="#7a3b4e" stroke-width="2.2"><circle cx="40" cy="49" r="8.6"/><circle cx="60" cy="49" r="8.6"/>' +
     '<path d="M48.6 48c1-1.200 1.800-1.200 2.800 0M31.400 48l-4-2M68.600 48l4-2"/></g>' +
     '<g fill="none" stroke="#c98f72" stroke-width="1.500" stroke-linecap="round"><path d="M50 53c-2 4-2 6 1 6M36 65c-1 2-1 4 0 6M64 65c1 2 1 4 0 6M43 35c4-1 10-1 14 0"/></g>' +
-    '<path d="M41 66c5 6 13 6 18 0" fill="none" stroke="#b84a55" stroke-width="2.600" stroke-linecap="round"/>');
+    '{mouth}');
 
   // Bill: bald, short beard, dark-rimmed glasses.
   var bill = face('#f2cf8d',
@@ -36,7 +36,7 @@
     '<path d="M50 13c-17 0-25 13-25 32 0 21 11 35 25 35s25-14 25-35c0-19-8-32-25-32z" fill="#f3c9aa"/>' +
     '<ellipse cx="41" cy="23" rx="8" ry="4" fill="#fff" opacity=".45" transform="rotate(-20 41 23)"/>' +
     '<path d="M25 51c1 20 11 31 25 31s24-11 25-31c-3 6-6 9-10 9-5 0-9-2-15-2s-10 2-15 2c-4 0-7-3-10-9z" fill="#6a4d3b"/>' +
-    '<path d="M41 66c5 5 13 5 18 0-5-2-13-2-18 0z" fill="#fff" stroke="#a8524d" stroke-width="1.500"/>' +
+    '{mouth}' +
     '<path d="M50 48c-3 5-3 8 0 8s4-1 4-2" fill="none" stroke="#c78f6e" stroke-width="1.800" stroke-linecap="round"/>' +
     '<path d="M32 34.500c4-2 8-2 12 0M56 34.500c4-2 8-2 12 0" fill="none" stroke="#5a4032" stroke-width="2.600" stroke-linecap="round"/>' +
     eye(39, 47, '#6b4a2f') + eye(61, 47, '#6b4a2f') +
@@ -57,7 +57,28 @@
     '<g fill="none" stroke="#3b2417" stroke-linecap="round"><path d="M35.500 46.500c2-4 8-5 11-1M53.500 45.500c3-4 9-3 11 1" stroke-width="2"/>' +
     '<path d="M35.500 46.500l-2.500-2M64.500 46.500l2.500-2" stroke-width="1.600"/><path d="M35 39.500c3-2 7-2 10-.5M55 39c3-1.500 7-1.500 10 .5" stroke-width="1.800"/></g>' +
     '<path d="M50 51c-1.500 4-1.500 6 1 6" fill="none" stroke="#d29b7c" stroke-width="1.500" stroke-linecap="round"/>' +
-    '<path d="M40.500 61c5 2.600 14 2.600 19 0-2 10-17 10-19 0z" fill="#cc3f52"/><path d="M43 62.800c5 1.300 9 1.300 14 0-2.500 4-11.500 4-14 0z" fill="#fff"/>');
+    '{mouth}');
 
-  root.EuchreFaces = ['', pat, bill, rhonda];
+  // Each mouth, happy then sad. The sad ones come with a tear.
+  function frown(x, y, color) {
+    return '<path d="M' + (x - 8) + ' ' + (y + 5) + 'c4-6.500 12-6.500 16 0" fill="none" stroke="' + color + '" stroke-width="2.800" stroke-linecap="round"/>';
+  }
+  function tear(x, y) {
+    return '<path d="M' + x + ' ' + y + 'c-2 4-3.500 5.500-3.500 7.500a3.500 3.500 0 0 0 7 0c0-2-1.500-3.500-3.500-7.500z" fill="#4db4f0"/>';
+  }
+  var mouths = [
+    ['<path d="M41 66c5 6 13 6 18 0" fill="none" stroke="#b84a55" stroke-width="2.600" stroke-linecap="round"/>',
+      frown(50, 64, '#b84a55') + tear(35, 57)],
+    ['<path d="M41 66c5 5 13 5 18 0-5-2-13-2-18 0z" fill="#fff" stroke="#a8524d" stroke-width="1.500"/>',
+      frown(50, 64, '#e2968c') + tear(34, 53)],
+    ['<path d="M40.500 61c5 2.600 14 2.600 19 0-2 10-17 10-19 0z" fill="#cc3f52"/><path d="M43 62.800c5 1.300 9 1.300 14 0-2.500 4-11.500 4-14 0z" fill="#fff"/>',
+      frown(50, 60, '#cc3f52') + tear(38, 53)]
+  ];
+
+  function set(mood) {
+    return [''].concat([pat, bill, rhonda].map(function (f, i) { return f.replace('{mouth}', mouths[i][mood]); }));
+  }
+
+  root.EuchreFaces = set(0);
+  root.EuchreSadFaces = set(1);
 })(this);

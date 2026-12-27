@@ -105,6 +105,17 @@ eq(E.scoreHand(1, true, [1, 4]), { team: 1, points: 1, kind: 'made' }, '4 alone'
 eq(E.scoreHand(0, false, [2, 3]), { team: 1, points: 2, kind: 'euchre' }, 'euchred');
 eq(E.scoreHand(3, true, [3, 2]), { team: 0, points: 2, kind: 'euchre' }, 'euchred alone');
 
+// Which animation a hand earns
+var mood = this.EuchreParty.moodOf;
+function hand(maker, alone, tricks) { return mood({ maker: maker, alone: alone, tricks: tricks, result: E.scoreHand(maker, alone, tricks) }); }
+eq(hand(1, false, [3, 2]), 'euchre', 'we euchre them');
+eq(hand(3, true, [3, 2]), 'euchre', 'we euchre their loner');
+eq(hand(0, false, [2, 3]), 'euchred', 'they euchre us');
+eq(hand(2, true, [2, 3]), 'euchred', 'our loner is euchred');
+eq([hand(0, true, [5, 0]), hand(2, true, [3, 2])], ['alone', 'alone'], 'we make it alone');
+eq(hand(2, false, [3, 2]), 'barely', 'we just make it');
+eq([hand(0, false, [4, 1]), hand(0, false, [5, 0]), hand(1, false, [2, 3]), hand(1, true, [0, 5])], ['', '', '', ''], 'ordinary hands stay plain');
+
 // End of game, and rotating the deal
 g = setup(3, H, '9H'); g.score = [9, 9]; g.maker = 0; g.trump = 'H'; g.tricks = [3, 2];
 g.played = [1, 2, 3, 4]; g.phase = 'trickEnd'; g.trickWinner = 0;

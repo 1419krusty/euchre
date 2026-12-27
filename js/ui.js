@@ -4,7 +4,7 @@
  */
 (function (root) {
   'use strict';
-  var E = root.Euchre, AI = root.EuchreAI, FACES = root.EuchreFaces;
+  var E = root.Euchre, AI = root.EuchreAI, FACES = root.EuchreFaces, PARTY = root.EuchreParty;
 
   // Pace, in milliseconds.
   var COMPUTER_MOVE = 1200;
@@ -31,7 +31,9 @@
   var changedAt = 0;
 
   function nameAt(seat) { return NAMES[game.players[seat]]; }
-  function faceAt(seat) { return '<div class="face">' + FACES[game.players[seat]] + '</div>'; }
+  function faceAt(seat, sad) {
+    return '<div class="face">' + (sad ? root.EuchreSadFaces : FACES)[game.players[seat]] + '</div>';
+  }
 
   function el(id) { return document.getElementById(id); }
   function color(suit) { return suit === 'H' || suit === 'D' ? 'red' : 'black'; }
@@ -107,28 +109,31 @@
     return html;
   }
 
-  // Each player's face, name and pile. He has only a name: his hand is his pile.
+  // Each player's face, name and pile. His own spot is empty unless he deals.
   function players() {
     return [0, 1, 2, 3].map(function (seat) {
-      var sub = seat === 2 ? ['Partner'] : [];
+      if (seat === 0) {
+        return game.dealer === 0 ? '<div class="player s0' + (game.turn === 0 && game.phase !== 'trickEnd' ? ' turn' : '') +
+          '"><div class="name">Dealer</div></div>' : '';
+      }
+      var sub = [];
       if (game.dealer === seat) { sub.push('Dealer'); }
       if (game.sitting === seat) { sub.push('Sitting out'); }
       else if (bidding() && game.said[seat] === 'pass') { sub.push('Passed'); }
       var turn = game.turn === seat && game.phase !== 'trickEnd';
       return '<div class="player s' + seat + (turn ? ' turn' : '') + (game.sitting === seat ? ' out' : '') +
         (game.dealer === seat ? ' dealing' : '') + '">' +
-        (seat ? faceAt(seat) : '') +
+        faceAt(seat) +
         '<div class="name">' + nameAt(seat) + (sub.length ? '<div class="sub">' + sub.join('<br>') + '</div>' : '') + '</div>' +
-        (seat ? '<div class="pile">' + backs(game.hands[seat].length) + '</div>' : '') + '</div>';
+        '<div class="pile">' + backs(game.hands[seat].length) + '</div></div>';
     });
   }
 
   function drawBidding() {
     var g = game, first = g.phase === 'bid1', upSuit = E.printedSuit(g.upcard);
     var p = players(), html;
-    // The turned-up card lies beside the dealer. His own name shows only when he
-    // deals, because the prompt already speaks to him.
-    html = '<div class="cross bidding">' + (g.dealer === 0 ? p[0] : '') + p[1] + p[2] + p[3] +
+    // The turned-up card lies beside the dealer.
+    html = '<div class="cross bidding">' + p[0] + p[1] + p[2] + p[3] +
       cardHtml(g.upcard, 'up at' + g.dealer + (first ? '' : ' down')) + '</div>';
 
     if (g.turn !== 0) {
@@ -205,11 +210,12 @@
 
   function drawResult() {
     var g = game, r = g.result, us = r.team === 0, over = g.phase === 'gameEnd', head, detail;
+    var mood = PARTY.moodOf(g);
     var side = us ? 'We' : 'They';
     if (r.kind === 'euchre') {
       detail = us ? 'We euchred them' : 'They euchred us';
     } else {
-      detail = r.kind === 'made' ? side + ' made it'
+      detail = r.kind === 'made' ? (g.alone ? nameAt(g.maker) + ' made it alone' : side + ' made it')
         : g.alone ? nameAt(g.maker) + ' took all five tricks alone' : side + ' took all five tricks';
     }
     if (over) {
@@ -217,8 +223,12 @@
       detail = detail + '<br>Final score: ' + g.score[0] + ' to ' + g.score[1];
     } else {
       head = side + ' get ' + points(r.points);
+      if (mood) {
+        detail += '<br>' + head;
+        head = PARTY.title(mood);
+      }
     }
-    return '<div class="result"><div class="head">' + head + '</div><div class="detail">' + detail + '</div>' +
+    return PARTY.effects(mood) + '<div class="result">' + PARTY.scene(mood, faceAt(2, mood === 'euchred')) + '<div class="head ' + mood + '">' + head + '</div><div class="detail">' + detail + '</div>' +
       (over ? button('Play Again', 'again') : button('Next Hand', 'next')) + '</div>';
   }
 
