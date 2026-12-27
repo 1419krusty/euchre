@@ -217,9 +217,9 @@
     var g = game, suit = SUIT_NAMES[g.trump], sayings;
     if (g.maker === 0 || !(g.phase === 'discard' || justCalled())) { return ''; }
     if (g.risky) {                                             // hoping for some help
-      sayings = [suit + ' from<br>my partner', 'Mmm&hellip;<br>' + suit + '?'];
+      sayings = [suit + ' from<br>my partner'];
     } else {
-      sayings = ['Let\u2019s go<br>' + suit, 'How about<br>' + suit + '?'];
+      sayings = ['Let\u2019s go<br>' + suit, 'How about<br>' + suit + '?', suit + '<br>sounds good'];
       // Only when there is a turned-up card to point at.
       if (g.trump === E.printedSuit(g.upcard)) { sayings.push('That\u2019s trump!'); }
     }
