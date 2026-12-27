@@ -152,8 +152,7 @@
       cardHtml(g.upcard, 'up at' + g.dealer + (first ? '' : ' down')) + '</div>';
 
     if (g.turn !== 0) {
-      return html + '<div class="message">' + (g.dealer === 0 ? 'You are the dealer. ' : '') +
-        nameAt(g.turn) + ' is thinking&hellip;</div>';
+      return html + '<div class="message">' + nameAt(g.turn) + ' is thinking&hellip;</div>';
     }
     var prompt, buttons;
     if (calling) {
