@@ -1,0 +1,61 @@
+/* Cartoon faces for the computer players, by seat. Drawn on a 100 x 100 square. */
+(function (root) {
+  'use strict';
+
+  function face(background, body) {
+    return '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="' + background + '"/>' + body + '</svg>';
+  }
+
+  function eye(x, y, color) {
+    return '<ellipse cx="' + x + '" cy="' + y + '" rx="5" ry="4.4" fill="#fff"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="3.3" fill="' + color + '"/>' +
+      '<circle cx="' + x + '" cy="' + y + '" r="1.5" fill="#111"/>' +
+      '<circle cx="' + (x + 1.2) + '" cy="' + (y - 1.3) + '" r=".9" fill="#fff"/>';
+  }
+
+  // Pat: elderly, short white hair, glasses.
+  var pat = face('#bcd9ee',
+    '<path d="M12 100c2-16 16-22 38-22s36 6 38 22z" fill="#8a6fb0"/>' +
+    '<path d="M41 70h18v11c-5 6-13 6-18 0z" fill="#eec3a6"/>' +
+    '<g fill="#e9e9ec"><circle cx="27" cy="38" r="12"/><circle cx="73" cy="38" r="12"/><circle cx="26" cy="50" r="8"/>' +
+    '<circle cx="74" cy="50" r="8"/><circle cx="35" cy="24" r="13"/><circle cx="65" cy="24" r="13"/><circle cx="50" cy="19" r="14"/></g>' +
+    '<ellipse cx="50" cy="50" rx="23" ry="27" fill="#f7d3b9"/>' +
+    '<g fill="#f6f6f8"><circle cx="35" cy="28" r="8"/><circle cx="46" cy="24" r="9"/><circle cx="58" cy="25" r="9"/><circle cx="67" cy="31" r="7"/></g>' +
+    '<circle cx="35" cy="60" r="5" fill="#f3a9a0" opacity=".6"/><circle cx="65" cy="60" r="5" fill="#f3a9a0" opacity=".6"/>' +
+    eye(40, 49, '#5b7b93') + eye(60, 49, '#5b7b93') +
+    '<g fill="none" stroke="#7a3b4e" stroke-width="2.2"><circle cx="40" cy="49" r="8.6"/><circle cx="60" cy="49" r="8.6"/>' +
+    '<path d="M48.6 48c1-1.200 1.800-1.200 2.800 0M31.400 48l-4-2M68.600 48l4-2"/></g>' +
+    '<g fill="none" stroke="#c98f72" stroke-width="1.500" stroke-linecap="round"><path d="M50 53c-2 4-2 6 1 6M36 65c-1 2-1 4 0 6M64 65c1 2 1 4 0 6M43 35c4-1 10-1 14 0"/></g>' +
+    '<path d="M41 66c5 6 13 6 18 0" fill="none" stroke="#b84a55" stroke-width="2.600" stroke-linecap="round"/>');
+
+  // Bill: bald, short beard, dark glasses.
+  var bill = face('#f2cf8d',
+    '<path d="M8 100c2-17 17-23 42-23s40 6 42 23z" fill="#2f5d8a"/>' +
+    '<path d="M39 68h22v13c-6 6-16 6-22 0z" fill="#dba988"/>' +
+    '<ellipse cx="25" cy="50" rx="4.500" ry="7" fill="#e8b897"/><ellipse cx="75" cy="50" rx="4.500" ry="7" fill="#e8b897"/>' +
+    '<path d="M50 13c-17 0-25 13-25 32 0 21 11 35 25 35s25-14 25-35c0-19-8-32-25-32z" fill="#f3c9aa"/>' +
+    '<ellipse cx="41" cy="23" rx="8" ry="4" fill="#fff" opacity=".45" transform="rotate(-20 41 23)"/>' +
+    '<path d="M25 51c1 20 11 31 25 31s24-11 25-31c-3 6-6 9-10 9-5 0-9-2-15-2s-10 2-15 2c-4 0-7-3-10-9z" fill="#6a4d3b"/>' +
+    '<path d="M41 66c5 5 13 5 18 0-5-2-13-2-18 0z" fill="#fff" stroke="#a8524d" stroke-width="1.500"/>' +
+    '<path d="M50 48c-3 5-3 8 0 8s4-1 4-2" fill="none" stroke="#c78f6e" stroke-width="1.800" stroke-linecap="round"/>' +
+    '<path d="M32 36c4-2 8-2 12 0M56 36c4-2 8-2 12 0" fill="none" stroke="#5a4032" stroke-width="2.600" stroke-linecap="round"/>' +
+    '<g fill="#17191d"><path d="M29 41h18c1 9-3 13-9 13s-9-4-9-13zM53 41h18c0 9-3 13-9 13s-10-4-9-13z"/><path d="M25 41h50v3H25z"/></g>' +
+    '<path d="M33 44l5 0-4 6zM57 44l5 0-4 6z" fill="#fff" opacity=".3"/>');
+
+  // Rhonda: forties, longer brown hair, blue eyes.
+  var rhonda = face('#f3c3c6',
+    '<path d="M50 9C29 9 20 24 20 44c0 16-6 28-9 44 12 7 24 6 39 6s27 1 39-6c-3-16-9-28-9-44C80 24 71 9 50 9z" fill="#6b3f24"/>' +
+    '<path d="M17 100c2-14 14-20 33-20s31 6 33 20z" fill="#1f7a74"/>' +
+    '<path d="M42 68h16v12c-4 6-12 6-16 0z" fill="#ebbd9f"/>' +
+    '<path d="M50 20c-15 0-21 11-21 27 0 17 10 29 21 29s21-12 21-29c0-16-6-27-21-27z" fill="#f8d2b8"/>' +
+    '<path d="M54 14c-14 1-25 10-27 36 6-6 9-14 11-20 8 3 22 3 29-3 2 9 4 16 7 22 1-22-5-36-20-35z" fill="#7d4b2c"/>' +
+    '<path d="M24 52c-1 14-5 22-6 33M76 52c1 14 5 22 6 33" fill="none" stroke="#8f5a37" stroke-width="2.500" stroke-linecap="round"/>' +
+    '<circle cx="36" cy="58" r="4.500" fill="#f29a94" opacity=".55"/><circle cx="64" cy="58" r="4.500" fill="#f29a94" opacity=".55"/>' +
+    eye(41, 48, '#2f86d6') + eye(59, 48, '#2f86d6') +
+    '<g fill="none" stroke="#3b2417" stroke-linecap="round"><path d="M35.500 46.500c2-4 8-5 11-1M53.500 45.500c3-4 9-3 11 1" stroke-width="2"/>' +
+    '<path d="M35.500 46.500l-2.500-2M64.500 46.500l2.500-2" stroke-width="1.600"/><path d="M35 39.500c3-2 7-2 10-.5M55 39c3-1.500 7-1.500 10 .5" stroke-width="1.800"/></g>' +
+    '<path d="M50 51c-1.500 4-1.500 6 1 6" fill="none" stroke="#d29b7c" stroke-width="1.500" stroke-linecap="round"/>' +
+    '<path d="M40.500 61c5 2.600 14 2.600 19 0-2 10-17 10-19 0z" fill="#cc3f52"/><path d="M43 62.800c5 1.300 9 1.300 14 0-2.500 4-11.500 4-14 0z" fill="#fff"/>');
+
+  root.EuchreFaces = ['', pat, bill, rhonda];
+})(this);

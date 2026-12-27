@@ -1,0 +1,379 @@
+/*
+ * The screen: draws the game, handles taps, paces the computer players, and
+ * saves after every move. Plain ES5 for iOS 12.
+ */
+(function (root) {
+  'use strict';
+  var E = root.Euchre, AI = root.EuchreAI, FACES = root.EuchreFaces;
+
+  // Pace, in milliseconds.
+  var COMPUTER_MOVE = 1200;
+  var AFTER_CALL = 2600;       // time to read who called trump
+  var TRICK_STAYS = 3000;      // includes the last card sliding in
+  var SLIDE = 600;             // a played card's trip to the table; style.css matches
+  var IGNORE_TAPS = 450;       // after the screen changes, so a double tap is harmless
+
+  var SAVE_KEY = 'euchre-game-1';
+  var NAMES = ['You', 'Pat', 'Bill', 'Rhonda'];
+  var SUIT_NAMES = { S: 'Spades', H: 'Hearts', C: 'Clubs', D: 'Diamonds' };
+  // Drawn rather than typed, because iOS can turn suit characters into emoji.
+  var SUIT_PATHS = {
+    S: 'M50 4C40 24 8 40 8 62c0 14 10 22 21 22 7 0 13-3 17-8-1 9-5 15-12 20h32c-7-5-11-11-12-20 4 5 10 8 17 8 11 0 21-8 21-22C92 40 60 24 50 4z',
+    H: 'M50 94C40 78 6 58 6 32 6 17 17 8 29 8c10 0 17 6 21 15C54 14 61 8 71 8c12 0 23 9 23 24 0 26-34 46-44 62z',
+    C: 'M50 5c-12 0-21 9-21 20 0 7 3 12 7 16-3-1-6-2-9-2C15 39 6 48 6 60s9 21 21 21c8 0 15-4 19-11-1 11-5 20-13 26h34c-8-6-12-15-13-26 4 7 11 11 19 11 12 0 21-9 21-21s-9-21-21-21c-3 0-6 1-9 2 4-4 7-9 7-16C71 14 62 5 50 5z',
+    D: 'M50 3C42 20 26 38 12 50c14 12 30 30 38 47 8-17 24-35 38-47C74 38 58 20 50 3z'
+  };
+
+  var game = null;
+  var calling = null;          // suit he picked, before saying alone or not
+  var restarting = false;      // asking whether to start over
+  var timer = null;
+  var changedAt = 0;
+
+  function el(id) { return document.getElementById(id); }
+  function color(suit) { return suit === 'H' || suit === 'D' ? 'red' : 'black'; }
+
+  function suitSvg(suit) {
+    return '<svg class="' + color(suit) + '" viewBox="0 0 100 100"><path fill="currentColor" d="' +
+      SUIT_PATHS[suit] + '"/></svg>';
+  }
+
+  function cardHtml(card, cls, action) {
+    var rank = E.rankOf(card), suit = E.printedSuit(card);
+    return '<div class="card ' + cls + '"' + (action ? ' data-do="' + action + '" data-arg="' + card + '"' : '') + '>' +
+      '<div class="rank ' + color(suit) + '">' + (rank === 'T' ? '10' : rank) + '</div>' + suitSvg(suit) + '</div>';
+  }
+
+  function button(label, action, arg, suit) {
+    return '<div class="button" data-do="' + action + '" data-arg="' + (arg || '') + '">' +
+      (suit ? suitSvg(suit) : '') + label + '</div>';
+  }
+
+  /* ---- Saving ---- */
+
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(game)); } catch (e) { /* play on unsaved */ }
+  }
+
+  function load() {
+    try {
+      var g = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (g && g.phase && g.hands && g.hands.length === 4 && g.score && g.score.length === 2) { return g; }
+    } catch (e) { /* fall through to a new game */ }
+    return null;
+  }
+
+  /* ---- Drawing ---- */
+
+  // Trump first, then the other suits with colors alternating.
+  function sortedHand(hand, trump) {
+    var order = trump
+      ? [trump].concat({ S: ['H', 'C', 'D'], H: ['S', 'D', 'C'], C: ['D', 'S', 'H'], D: ['C', 'H', 'S'] }[trump])
+      : ['S', 'H', 'C', 'D'];
+    return hand.slice().sort(function (a, b) {
+      var d = order.indexOf(E.suitOf(a, trump)) - order.indexOf(E.suitOf(b, trump));
+      return d || E.power(b, trump) - E.power(a, trump);
+    });
+  }
+
+  function drawTop() {
+    var g = game, trump;
+    if (g.trump) {
+      trump = '<div class="label">' + (g.maker === 0 ? 'You called' : NAMES[g.maker] + ' called') +
+        (g.alone ? ', alone' : '') + '</div>' +
+        '<div class="suitname">' + suitSvg(g.trump) + SUIT_NAMES[g.trump] + '</div>';
+    } else {
+      trump = '<div class="label">Trump</div><div class="big">&ndash;</div>';
+    }
+    el('top').innerHTML =
+      '<div class="box"><div class="label">Our score</div><div class="big">' + g.score[0] + '</div></div>' +
+      '<div class="box"><div class="label">Their score</div><div class="big">' + g.score[1] + '</div></div>' +
+      '<div class="box trump">' + trump + '</div>' +
+      '<div class="box"><div class="label">Our tricks</div><div class="big">' + g.tricks[0] + '</div></div>' +
+      '<div class="box"><div class="label">Their tricks</div><div class="big">' + g.tricks[1] + '</div></div>';
+  }
+
+  function bidding() { return game.phase === 'bid1' || game.phase === 'bid2'; }
+
+  function backs(n) {
+    var html = '';
+    for (var i = 0; i < n; i++) { html += '<div class="back" style="left:' + (i * 1.25) + 'rem"></div>'; }
+    return html;
+  }
+
+  // Each player's face, name and pile. He has only a name: his hand is his pile.
+  function players() {
+    return NAMES.map(function (name, seat) {
+      var sub = [];
+      if (game.dealer === seat) { sub.push('Dealer'); }
+      if (game.sitting === seat) { sub.push('Sitting out'); }
+      else if (bidding() && game.said[seat] === 'pass') { sub.push('Passed'); }
+      var turn = game.turn === seat && game.phase !== 'trickEnd';
+      return '<div class="player s' + seat + (turn ? ' turn' : '') + (game.sitting === seat ? ' out' : '') +
+        (game.dealer === seat ? ' dealing' : '') + '">' +
+        (seat ? '<div class="face">' + FACES[seat] + '</div>' : '') +
+        '<div class="name">' + name + (sub.length ? '<div class="sub">' + sub.join('<br>') + '</div>' : '') + '</div>' +
+        (seat ? '<div class="pile">' + backs(game.hands[seat].length) + '</div>' : '') + '</div>';
+    });
+  }
+
+  function drawBidding() {
+    var g = game, first = g.phase === 'bid1', upSuit = E.printedSuit(g.upcard);
+    var p = players(), html;
+    // The turned-up card lies beside the dealer. There is little room for his own
+    // name here, so it shows only when he deals.
+    html = '<div class="cross bidding">' + (g.dealer === 0 ? p[0] : '') + p[1] + p[2] + p[3] +
+      cardHtml(g.upcard, 'up at' + g.dealer + (first ? '' : ' down')) + '</div>';
+
+    if (g.turn !== 0) {
+      return html + '<div class="message">' + (g.dealer === 0 ? 'You are the dealer. ' : '') +
+        NAMES[g.turn] + ' is thinking&hellip;</div>';
+    }
+    var prompt, buttons;
+    if (calling) {
+      prompt = SUIT_NAMES[calling] + ' will be trump';
+      buttons = button('Play With ' + NAMES[2], 'call', 'partner') + button('Go Alone', 'call', 'alone');
+    } else if (first) {
+      prompt = (g.dealer === 0 ? 'Pick up the ' : 'Order up the ') +
+        SUIT_NAMES[upSuit].toLowerCase().slice(0, -1) + '?';
+      buttons = button('Pass', 'pass') + button(g.dealer === 0 ? 'Pick It Up' : 'Order It Up', 'pick', upSuit);
+    } else {
+      prompt = E.mustCall(g) ? 'You must choose trump' : 'Choose trump, or pass';
+      buttons = E.callableSuits(g).map(function (s) { return button(SUIT_NAMES[s], 'pick', s, s); }).join('') +
+        (E.mustCall(g) ? '' : button('Pass', 'pass'));
+    }
+    return html + '<div class="ask"><div class="prompt">' + prompt + '</div><div class="buttons' + (g.phase === 'bid2' && !calling && !E.mustCall(g) ? ' four' : '') + '">' + buttons + '</div></div>';
+  }
+
+  function calledText() {
+    var g = game, who = NAMES[g.maker];
+    return (g.maker === 0 ? 'You called ' : who + ' called ') + SUIT_NAMES[g.trump] +
+      (g.alone ? (g.maker === 0 ? ' and are going alone' : ' and is going alone') : '');
+  }
+
+  function justCalled() {
+    return game.phase === 'play' && !game.played.length && !game.trick.length;
+  }
+
+  function drawPlay() {
+    var g = game, message, yours = false;
+    var cards = g.trick.map(function (p) {
+      return cardHtml(p.card, 'c' + p.seat + (g.phase === 'trickEnd' && g.trickWinner === p.seat ? ' won' : ''));
+    }).join('');
+    if (g.phase === 'trickEnd') {
+      message = g.trickWinner === 0 ? 'You take the trick' : NAMES[g.trickWinner] + ' takes the trick';
+    } else if (g.phase === 'discard' && g.turn === 0) {
+      message = (g.maker === 0 ? '' : NAMES[g.maker] + ' ordered it up' + (g.alone ? ', alone' : '') + '. ') +
+        'Tap a card to discard';
+      yours = true;
+    } else if (g.phase === 'discard') {
+      message = calledText();
+    } else if (g.turn === 0) {
+      message = (justCalled() && g.maker !== 0 ? calledText() + '. ' : '') +
+        (g.trick.length ? 'Your turn' : 'Your turn to lead');
+      yours = true;
+    } else {
+      message = justCalled() ? calledText() : '';
+    }
+    return '<div class="cross">' + players().join('') + cards + '</div>' +
+      '<div class="message' + (yours ? ' yours' : g.phase === 'trickEnd' ? ' won' : '') + '">' + message + '</div>';
+  }
+
+  function drawHand() {
+    var g = game, hand = el('hand');
+    if (g.sitting === 0) {
+      hand.className = '';
+      hand.innerHTML = '<div class="note">' + NAMES[2] + ' is playing alone.<br>You sit this one out.</div>';
+      return;
+    }
+    var myPlay = g.turn === 0 && g.phase === 'play', myDiscard = g.turn === 0 && g.phase === 'discard';
+    var legal = myPlay ? E.legalCards(g, 0) : g.hands[0];
+    hand.className = g.hands[0].length > 5 ? 'six' : '';
+    hand.innerHTML = sortedHand(g.hands[0], g.trump).map(function (c) {
+      var ok = legal.indexOf(c) >= 0;
+      return cardHtml(c, ok ? '' : 'dim', ok && myPlay ? 'play' : ok && myDiscard ? 'discard' : '');
+    }).join('');
+  }
+
+  function points(n) { return n + (n === 1 ? ' point' : ' points'); }
+
+  function drawResult() {
+    var g = game, r = g.result, us = r.team === 0, over = g.phase === 'gameEnd', head, detail;
+    var side = us ? 'We' : 'They';
+    if (r.kind === 'euchre') {
+      detail = us ? 'We euchred them' : 'They euchred us';
+    } else {
+      detail = r.kind === 'made' ? side + ' made it'
+        : g.alone ? NAMES[g.maker] + ' took all five tricks alone' : side + ' took all five tricks';
+    }
+    if (over) {
+      head = us ? 'We won the game!' : 'They won the game';
+      detail = detail + '<br>Final score: ' + g.score[0] + ' to ' + g.score[1];
+    } else {
+      head = side + ' get ' + points(r.points);
+    }
+    return '<div class="result"><div class="head">' + head + '</div><div class="detail">' + detail + '</div>' +
+      (over ? button('Play Again', 'again') : button('Next Hand', 'next')) + '</div>';
+  }
+
+  function drawRestart() {
+    return '<div class="result"><div class="head">Start a new game?</div>' +
+      '<div class="detail">The score will go back to 0.</div><div class="choices">' +
+      button('Keep Playing', 'keep') + button('New Game', 'again') + '</div></div>';
+  }
+
+  function draw() {
+    var over = game.phase === 'handEnd' || game.phase === 'gameEnd' || restarting;
+    document.body.className = over ? 'over' : '';
+    drawTop();
+    el('table').innerHTML = restarting ? drawRestart() : over ? drawResult() : bidding() ? drawBidding() : drawPlay();
+    drawHand();
+    changedAt = Date.now();
+  }
+
+  // Slides the newest card from where it was held to its place on the table.
+  function slide(seat, from) {
+    var card = document.querySelector('.cross .c' + seat);
+    if (!from) {
+      var pile = document.querySelectorAll('.s' + seat + ' .back');
+      // After the last card the pile is empty, so start from where it was.
+      from = pile.length ? pile[pile.length - 1] : document.querySelector('.s' + seat + ' .pile');
+      from = from.getBoundingClientRect();
+    }
+    var to = card.getBoundingClientRect();
+    var scale = (from.width || to.width * 0.6) / to.width;
+    card.style.transformOrigin = '0 0';
+    card.style.transform = 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + scale + ')';
+    card.style.zIndex = 3;
+    card.getBoundingClientRect();            // makes the browser start from there
+    card.classList.add('sliding');
+    card.style.transform = 'none';
+    setTimeout(function () { card.style.zIndex = ''; }, SLIDE);
+  }
+
+  /* ---- Moving the game along ---- */
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = null;
+    var g = game;
+    if (restarting) { return; }
+    if (g.phase === 'handEnd' || g.phase === 'gameEnd') { return; }
+    if (g.phase === 'trickEnd') {
+      timer = setTimeout(function () { E.collect(game); update(); }, TRICK_STAYS);
+    } else if (g.turn !== 0) {
+      var pause = g.phase === 'discard' || justCalled() ? AFTER_CALL : COMPUTER_MOVE;
+      timer = setTimeout(function () {
+        var seat = game.turn, playing = game.phase === 'play';
+        AI.act(game, random);
+        update();
+        if (playing) { slide(seat); }
+      }, pause);
+    }
+  }
+
+  function update() { save(); draw(); schedule(); }
+
+  function startGame() { game = E.newGame(random); calling = null; restarting = false; update(); }
+
+  function random() {
+    if (root.crypto && root.crypto.getRandomValues) {
+      return root.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+    }
+    return Math.random();
+  }
+
+  var actions = {
+    pass: function () { E.pass(game); },
+    pick: function (suit) { calling = suit; },
+    call: function (how) { var s = calling; calling = null; E.call(game, s, how === 'alone'); },
+    discard: function (card) { E.discard(game, card); },
+    play: function (card) { E.play(game, card); },
+    next: function () { E.nextHand(game, random); },
+    again: startGame,
+    restart: function () { restarting = true; },
+    keep: function () { restarting = false; }
+  };
+
+  function tap(target) {
+    var action = target.getAttribute('data-do');
+    // Restart sits apart from everything else and only asks a question.
+    if (action !== 'restart' && Date.now() - changedAt < IGNORE_TAPS) { return; }
+    var from = action === 'play' ? target.getBoundingClientRect() : null;
+    actions[action](target.getAttribute('data-arg'));
+    if (action !== 'again') { update(); }
+    if (from) { slide(0, from); }
+  }
+
+  /* ---- Touch ----
+   * Handled directly rather than through "click", which iOS drops when a finger
+   * rests too long or slides a little. Blocking the default also stops zooming,
+   * scrolling and the long-press menu.
+   */
+  function actionTarget(node) {
+    while (node && node.getAttribute) {
+      if (node.getAttribute('data-do')) { return node; }
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  var touches = {};
+
+  function release(id) {
+    var t = touches[id];
+    delete touches[id];
+    if (t) { t.target.classList.remove('pressed'); }
+    return t;
+  }
+
+  function listen(name, fn) { document.addEventListener(name, fn, { passive: false }); }
+
+  listen('touchstart', function (e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i], target = actionTarget(t.target);
+      if (!target) { continue; }
+      touches[t.identifier] = { target: target, x: t.clientX, y: t.clientY };
+      target.classList.add('pressed');
+    }
+  });
+  listen('touchmove', function (e) { e.preventDefault(); });
+  listen('touchend', function (e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i], start = release(t.identifier);
+      if (!start || !document.body.contains(start.target)) { continue; }
+      var near = Math.abs(t.clientX - start.x) < 50 && Math.abs(t.clientY - start.y) < 50;
+      if (near || actionTarget(document.elementFromPoint(t.clientX, t.clientY)) === start.target) {
+        tap(start.target);
+      }
+    }
+  });
+  listen('touchcancel', function (e) {
+    for (var i = 0; i < e.changedTouches.length; i++) { release(e.changedTouches[i].identifier); }
+  });
+  listen('gesturestart', function (e) { e.preventDefault(); });
+  listen('contextmenu', function (e) { e.preventDefault(); });
+  // For a mouse. Touches never get this far.
+  listen('click', function (e) { var t = actionTarget(e.target); if (t) { tap(t); } });
+
+  /* ---- Start ---- */
+
+  function fit() {
+    var w = root.innerWidth, h = root.innerHeight;
+    document.documentElement.style.fontSize = Math.min(w / 102.4, h / 74.8) + 'px';
+  }
+  root.addEventListener('resize', fit);
+  root.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+  // Timers can be lost while the iPad sleeps, so start them again on waking.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { fit(); schedule(); } });
+
+  fit();
+  game = load();
+  if (game) { update(); } else { startGame(); }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* still playable online */ });
+  }
+})(this);
