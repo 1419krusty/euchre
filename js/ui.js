@@ -9,9 +9,9 @@
   // Pace, in milliseconds.
   var THINK_LEAST = 1200;      // the others take a different time for each move
   var THINK_MOST = 2000;
-  var SLOW_MOVE = 3000;        // at most once a hand someone dawdles,
-  var SLOW_CHANCE = 0.1;
-  var TEASE_AFTER = 1300;      // and another player says so
+  var SLOW_CHANCE = 0.1;       // at most once a hand someone dawdles,
+  var TEASE_AFTER = 2000;      // another player says so,
+  var TEASE_STAYS = 2500;      // and there is time to read it before they move
   var AFTER_CALL = 2600;       // time to read who called trump
   var TRICK_STAYS = 3000;      // includes the last card sliding in
   var SLIDE = 600;             // a played card's trip to the table; style.css matches
@@ -387,7 +387,7 @@
       } else if (!g.teased && random() < SLOW_CHANCE) {
         timer = setTimeout(function () {
           tease();
-          timer = setTimeout(computerMove, SLOW_MOVE - TEASE_AFTER);
+          timer = setTimeout(computerMove, TEASE_STAYS);
         }, TEASE_AFTER);
       } else {
         timer = setTimeout(computerMove, THINK_LEAST + random() * (THINK_MOST - THINK_LEAST));
