@@ -230,6 +230,7 @@
   // goes up, so the words stay put if the screen is drawn again.
   function worth(g) {
     var us = g.result.team === 0, n = g.result.points;
+    if (!us && n === 2) { return 'That\u2019s two for the bad guys'; }
     if (n > 1) { return (us ? 'We' : 'They') + ' get ' + n + ' points'; }
     return !us ? 'One they get' : g.score[0] % 2 ? 'One we get' : 'That\u2019s one for the good guys';
   }
