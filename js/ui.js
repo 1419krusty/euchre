@@ -9,6 +9,9 @@
   // Pace, in milliseconds.
   var THINK_LEAST = 1200;      // the others take a different time for each move
   var THINK_MOST = 2400;
+  var SLOW_MOVE = 3000;        // now and then someone dawdles,
+  var SLOW_CHANCE = 0.1;
+  var TEASE_AFTER = 1300;      // and another player says so
   var AFTER_CALL = 2600;       // time to read who called trump
   var TRICK_STAYS = 3000;      // includes the last card sliding in
   var SLIDE = 600;             // a played card's trip to the table; style.css matches
@@ -197,6 +200,18 @@
     return '<div class="bubble b' + g.maker + '">' + sayings[pick % sayings.length] + '</div>';
   }
 
+  // Another player hurries along whoever is taking too long.
+  function tease() {
+    var g = game, others = [1, 2, 3].filter(function (seat) {
+      // When the partner deals, their name takes up the room for seat 3's bubble.
+      return seat !== g.turn && seat !== g.sitting && !(seat === 3 && bidding() && g.dealer === 2);
+    });
+    var seat = others[Math.floor(random() * others.length)];
+    if (!seat || document.querySelector('.bubble')) { return; }
+    document.querySelector('.cross').insertAdjacentHTML('beforeend',
+      '<div class="bubble ' + (seat === 2 ? 'aside' : 'b' + seat) + '">It\u2019s a<br>today game</div>');
+  }
+
   function drawPlay() {
     var g = game, message, yours = false;
     var cards = g.trick.map(function (p) {
@@ -346,6 +361,13 @@
 
   /* ---- Moving the game along ---- */
 
+  function computerMove() {
+    var seat = game.turn, playing = game.phase === 'play';
+    AI.act(game, random);
+    update();
+    if (playing) { slide(seat); }
+  }
+
   function schedule() {
     clearTimeout(timer);
     timer = null;
@@ -357,13 +379,16 @@
     } else if (g.phase === 'trickEnd') {
       timer = setTimeout(function () { E.collect(game); update(); }, TRICK_STAYS);
     } else if (g.turn !== 0) {
-      var pause = g.phase === 'discard' || justCalled() ? AFTER_CALL : THINK_LEAST + random() * (THINK_MOST - THINK_LEAST);
-      timer = setTimeout(function () {
-        var seat = game.turn, playing = game.phase === 'play';
-        AI.act(game, random);
-        update();
-        if (playing) { slide(seat); }
-      }, pause);
+      if (g.phase === 'discard' || justCalled()) {
+        timer = setTimeout(computerMove, AFTER_CALL);
+      } else if (random() < SLOW_CHANCE) {
+        timer = setTimeout(function () {
+          tease();
+          timer = setTimeout(computerMove, SLOW_MOVE - TEASE_AFTER);
+        }, TEASE_AFTER);
+      } else {
+        timer = setTimeout(computerMove, THINK_LEAST + random() * (THINK_MOST - THINK_LEAST));
+      }
     }
   }
 

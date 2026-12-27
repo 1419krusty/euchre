@@ -135,7 +135,7 @@ svg { display: block; }
 .s0 .name { right: 6.6rem; top: 32.4rem; min-width: 13.6rem; }
 .s0 .name .sub { display: inline; margin-left: 1rem; }
 
-/* What a player says on calling trump. The tail points at their picture. */
+/* What a player says. The tail points at their picture. */
 .bubble {
   position: absolute;
   padding: .5rem 1.6rem .6rem;
@@ -160,6 +160,10 @@ svg { display: block; }
 .bubble.b3:after { right: 6rem; }
 .bubble.b2 { left: 0; top: 11.4rem; transform: translateX(-50%); }
 .bubble.b2:after { left: 50%; bottom: 100%; margin: 0 0 -.1rem -1.2rem; border-bottom-color: #fff; border-top: 0; }
+
+/* The partner's when the middle may be in use: over their cards for a moment. */
+.bubble.aside { right: 6.4rem; top: 1.4rem; box-shadow: 0 0 0 .2rem #000; }
+.bubble.aside:after { left: 100%; top: 50%; margin: -1.2rem 0 0 -.1rem; border-left-color: #fff; border-right: 0; }
 
 /* ---- Cards ---- */
 
