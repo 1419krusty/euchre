@@ -60,9 +60,10 @@
     '{mouth}');
 
   // The build Perry, Clare and Chris share: shoulders, neck, ears and head.
-  function man(shirt, skin, shade) {
+  function man(shirt, skin, shade, thickNeck) {
     return '<path d="M9 100c2-16 17-22 41-22s39 6 41 22z" fill="' + shirt + '"/>' +
-      '<path d="M40 68h20v13c-5 6-15 6-20 0z" fill="' + shade + '"/>' +
+      (thickNeck ? '<path d="M31 58h38l3 24c-8 8-36 8-44 0z" fill="' + shade + '"/>'
+        : '<path d="M40 68h20v13c-5 6-15 6-20 0z" fill="' + shade + '"/>') +
       '<ellipse cx="26" cy="50" rx="4.500" ry="7" fill="' + shade + '"/><ellipse cx="74" cy="50" rx="4.500" ry="7" fill="' + shade + '"/>' +
       '<path d="M50 14c-17 0-24 13-24 32 0 20 10 33 24 33s24-13 24-33c0-19-7-32-24-32z" fill="' + skin + '"/>' +
       '<path d="M50 49c-2.500 5-2.500 8 0 8s3.500-1 3.500-2" fill="none" stroke="' + shade + '" stroke-width="2" stroke-linecap="round"/>';
@@ -90,17 +91,22 @@
     '<path d="M35 20c4-4 9-6 14-6M55 15c4 1 7 3 9 6" fill="none" stroke="#fff0b8" stroke-width="2.200" stroke-linecap="round"/>' +
     brows('#c9a955', 40.5) + eye(39, 47.5, '#4f86ad') + eye(61, 47.5, '#4f86ad') + lines('#dcab8e') + '{mouth}');
 
-  // Chris: fifties but youthful, bald, squinting eyes.
+  // White stubble down one side of the head: a pale shadow under fine flecks.
+  // The other side is its mirror image.
+  var STUBBLE = '<path d="M26.500 51c-.8-10 1.200-20 7-27 1.200 1.500 1.300 4 .6 6-1.800 6-2.200 14-4.300 21-1 .8-2.300.8-3.300 0z" fill="#e6e4e4" opacity=".55"/>' +
+    '<path d="M30.4 40.7l0.2 .7M30.6 45.2l0.1 .7M30.8 43.7l0.2 .7M33.2 25.3l0.1 .7M28.7 49.0l0.2 .7M27.0 47.9l0.1 .7M28.8 36.7l0.1 .7M29.8 38.6l-0.2 .7M32.9 31.8l-0.2 .7M27.4 44.4l0.1 .7M27.2 45.2l0.2 .7M27.4 40.6l0.2 .7M34.3 24.5l0.1 .7M30.5 29.9l0.1 .7M29.3 50.0l0.2 .7M33.4 29.8l-0.2 .7M31.3 42.5l0.1 .7M29.3 33.9l0.2 .7M30.9 28.3l0.2 .7M31.4 32.3l-0.2 .7M29.9 33.3l-0.2 .7M28.4 45.8l0.2 .7M27.1 42.8l-0.2 .7M26.8 49.9l0.1 .7M30.9 34.0l-0.2 .7M29.9 48.7l-0.2 .7M31.0 38.1l0.2 .7M33.2 27.3l-0.2 .7M34.2 25.5l0.1 .7M32.3 26.9l0.2 .7M31.4 40.4l0.1 .7M32.7 33.3l-0.2 .7M28.6 38.7l0.1 .7M28.1 50.2l0.2 .7M29.2 35.1l0.1 .7M29.6 36.3l-0.2 .7M27.2 46.3l-0.2 .7M33.3 28.4l-0.2 .7M31.0 37.2l-0.2 .7M32.9 34.3l0.2 .7M29.0 37.5l0.2 .7M31.9 33.9l-0.2 .7M29.5 44.6l0.2 .7M30.3 41.8l-0.2 .7M29.4 41.4l0.1 .7M31.9 31.0l0.2 .7M31.6 36.5l0.1 .7M29.1 47.1l-0.2 .7M28.6 41.8l-0.2 .7M30.8 36.0l0.2 .7M32.2 30.2l-0.2 .7M32.3 25.9l0.1 .7M29.6 40.4l-0.2 .7M33.0 30.7l-0.2 .7M30.7 31.7l0.2 .7M31.8 39.6l-0.2 .7M28.4 40.3l-0.2 .7M29.9 31.5l0.2 .7M29.1 43.9l-0.2 .7M29.5 42.9l0.2 .7M29.9 34.5l0.1 .7M33.8 26.2l0.2 .7" fill="none" stroke="#fff" stroke-width=".75" stroke-linecap="round"/>';
+
+  // Chris: fifties but youthful, bald with stubble at the sides, squinting eyes.
   function squint(x) {
     return '<path d="M' + (x - 6) + ' 48.500c3-3.400 9-3.400 12 0-3 2-9 2-12 0z" fill="#fff"/><circle cx="' + x + '" cy="48" r="1.900" fill="#3a5a6b"/>' +
       '<path d="M' + (x - 6.5) + ' 48.700c3-4 10-4 13 0" fill="none" stroke="#5a3a2a" stroke-width="2.200" stroke-linecap="round"/>';
   }
-  var chris = face('#a9d9e0', man('#3f5f8f', '#f5cdb0', '#dda988') +
+  var chris = face('#a9d9e0', man('#3f5f8f', '#f5cdb0', '#dda988', true) +
     '<ellipse cx="42" cy="23" rx="8" ry="3.600" fill="#fff" opacity=".5" transform="rotate(-16 42 23)"/>' +
-    '<path d="M37 58.500c-1.200 2-1.600 3.500-1.300 5M63 58.500c1.200 2 1.600 3.500 1.300 5" fill="none" stroke="#dda988" stroke-width="1.300" stroke-linecap="round"/>' +
+    STUBBLE + '<g transform="translate(100 0) scale(-1 1)">' + STUBBLE + '</g>' +
     brows('#5f4636', 41) + squint(39) + squint(61) + '{mouth}');
 
-  // Each mouth, happy then sad. The sad ones come with a tear.
+  // Each mouth, usual then sad. The sad ones come with a tear.
   function frown(x, y, color) {
     return '<path d="M' + (x - 8) + ' ' + (y + 5) + 'c4-6.500 12-6.500 16 0" fill="none" stroke="' + color + '" stroke-width="2.800" stroke-linecap="round"/>';
   }
@@ -118,7 +124,7 @@
       frown(50, 63, '#a8524d') + tear(34, 54)],
     ['<path d="M41 63.500c4 6.500 14 6.500 18 0" fill="none" stroke="#b8545a" stroke-width="2.800" stroke-linecap="round"/>',
       frown(50, 63, '#b8545a') + tear(34, 54)],
-    ['<path d="M40 62.500c5 2 15 2 20 0-2 8.500-18 8.500-20 0z" fill="#fff" stroke="#a8524d" stroke-width="1.600" stroke-linejoin="round"/>',
+    ['<path d="M41.500 65.500h17" fill="none" stroke="#a8524d" stroke-width="2.800" stroke-linecap="round"/>',
       frown(50, 63, '#a04f48') + tear(33, 54)]
   ];
 
