@@ -85,11 +85,13 @@
     '<path d="M36 17c6-4 15-5 22-2" fill="none" stroke="#4a3a32" stroke-width="2" stroke-linecap="round"/>' +
     brows('#2b211c', 40.5) + eye(39, 47.5, '#5a3d28') + eye(61, 47.5, '#5a3d28') + lines('#d3a07f') + '{mouth}');
 
-  // Clare: forties, short light blond hair.
+  // Clare: forties, short light blond hair, thin rectangular glasses.
   var clare = face('#d8cdf2', man('#3d7f8c', '#f8d5bd', '#e5b498') +
     '<path d="M26 44c-3-20 7-33 25-33 17 0 26 12 23 33-2-3-3-7-4-11-3-3-5-6-6-9-4 3-8 4-12 4 1-1 2-2 2-4-6 4-15 6-22 5-2 5-4 10-6 15z" fill="#f2d98b"/>' +
     '<path d="M35 20c4-4 9-6 14-6M55 15c4 1 7 3 9 6" fill="none" stroke="#fff0b8" stroke-width="2.200" stroke-linecap="round"/>' +
-    brows('#c9a955', 40.5) + eye(39, 47.5, '#4f86ad') + eye(61, 47.5, '#4f86ad') + lines('#dcab8e') + '{mouth}');
+    brows('#c9a955', 39.5) + eye(39, 47.5, '#4f86ad') + eye(61, 47.5, '#4f86ad') + lines('#dcab8e') +
+    '<g fill="none" stroke="#3f454d" stroke-width="1.500"><g fill="#fff" fill-opacity=".16"><rect x="30" y="42.500" width="17.500" height="11" rx="1.800"/>' +
+    '<rect x="52.500" y="42.500" width="17.500" height="11" rx="1.800"/></g><path d="M47.500 46c1.500-1.200 3.500-1.200 5 0M30 45.500l-3.500-1M70 45.500l3.500-1"/></g>' + '{mouth}');
 
   // White stubble down one side of the head: a pale shadow under fine flecks.
   // The other side is its mirror image.
