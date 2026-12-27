@@ -14,7 +14,7 @@
   var IGNORE_TAPS = 450;       // after the screen changes, so a double tap is harmless
 
   var SAVE_KEY = 'euchre-game-1';
-  var NAMES = ['You', 'Pat', 'Bill', 'Rhonda'];   // in the order used by game.players
+  var NAMES = ['You', 'Pat', 'Bill', 'Rhonda', 'Perry', 'Clare', 'Chris'];   // in the order used by game.players
   var SUIT_NAMES = { S: 'Spades', H: 'Hearts', C: 'Clubs', D: 'Diamonds' };
   // Drawn rather than typed, because iOS can turn suit characters into emoji.
   var SUIT_PATHS = {

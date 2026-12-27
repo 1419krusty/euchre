@@ -12,7 +12,9 @@ function check(ok, what, g) { if (!ok) { print('FAIL ' + what + '\n' + JSON.stri
 function pct(a, b) { return (100 * a / b).toFixed(1) + '%'; }
 
 var rng = rngFrom(20260101), wins = [0, 0], n = { hands: 0, r1: 0, stuck: 0, made: 0, all: 0, euchre: 0,
-  seat: [0, 1, 2, 3].map(function () { return { calls: 0, euchred: 0, choices: 0, slips: 0 }; }),
+  seat: [0, 1, 2, 3, 4, 5, 6].map(function () {
+    return { hands: 0, calls: 0, euchred: 0, choices: 0, slips: 0, early: [0, 0], late: [0, 0] };
+  }),
   alone: 0, aloneAll: 0, aloneEuchre: 0, callerPts: 0, stuckEuchre: 0 };
 for (var i = 0; i < GAMES; i++) {
   var g = E.newGame(rng), steps = 0, stuck = false, r1 = false;
@@ -32,6 +34,7 @@ for (var i = 0; i < GAMES; i++) {
         check(g.tricks[0] + g.tricks[1] === 5, 'five tricks', g);
         check(g.score[0] + g.score[1] - before[0] - before[1] === g.result.points, 'score adds up', g);
         n.seat[g.players[g.maker]].calls++; if (kind === 'euchre') { n.seat[g.players[g.maker]].euchred++; }
+        g.players.forEach(function (p) { n.seat[p].hands++; });
         n.hands++; n[kind]++; if (r1) { n.r1++; } if (stuck) { n.stuck++; if (kind === 'euchre') { n.stuckEuchre++; } }
         if (g.alone) { n.alone++; if (kind === 'all') { n.aloneAll++; } if (kind === 'euchre') { n.aloneEuchre++; } }
         n.callerPts += g.result.team === m ? g.result.points : -g.result.points;
@@ -43,8 +46,10 @@ for (var i = 0; i < GAMES; i++) {
       var seat = g.turn, view = was === 'play' ? E.viewFor(g, seat) : null;
       AI.act(g, rng);
       if (view && view.legal.length > 1) {
-        n.seat[g.players[seat]].choices++;
-        if (g.trick[g.trick.length - 1].card !== AI.bestPlay(view)) { n.seat[g.players[seat]].slips++; }
+        var who = n.seat[g.players[seat]], top = Math.max(g.score[0], g.score[1]);
+        var part = top <= 2 ? who.early : top >= 7 ? who.late : [0, 0];
+        who.choices++; part[1]++;
+        if (g.trick[g.trick.length - 1].card !== AI.bestPlay(view)) { who.slips++; part[0]++; }
       }
       if (g.trump && (was === 'bid1' || was === 'bid2')) { stuck = must; r1 = was === 'bid1'; }
     }
@@ -57,12 +62,16 @@ print('  called in round 1 ' + pct(n.r1, n.hands) + ', dealer stuck ' + pct(n.st
 print('  made ' + pct(n.made, n.hands) + ', all five ' + pct(n.all, n.hands) + ', euchred ' + pct(n.euchre, n.hands));
 print('  alone ' + pct(n.alone, n.hands) + ' (all five ' + pct(n.aloneAll, n.alone) + ', euchred ' + pct(n.aloneEuchre, n.alone) + ')');
 print('  average points to the caller ' + (n.callerPts / n.hands).toFixed(2));
-['You (stand-in)', 'Pat', 'Bill', 'Rhonda'].forEach(function (name, i) {
+['You (stand-in)', 'Pat', 'Bill', 'Rhonda', 'Perry', 'Clare', 'Chris'].forEach(function (name, i) {
   var p = n.seat[i];
-  print('  ' + name + ': calls ' + pct(p.calls, n.hands) + ' of hands, euchred ' + pct(p.euchred, p.calls) +
-    ' of those, slips on ' + pct(p.slips, p.choices) + ' of choices');
+  print('  ' + name + ': calls ' + pct(p.calls, p.hands) + ' of hands, euchred ' + pct(p.euchred, p.calls) +
+    ' of those, slips on ' + pct(p.slips, p.choices) + ' of choices (early ' + pct(p.early[0], p.early[1]) + ', late ' + pct(p.late[0], p.late[1]) + ')');
 });
 check(n.seat[1].slips === 0, 'Pat never slips');
 check(n.seat[3].slips > 0 && n.seat[3].slips / n.seat[3].choices < 0.03, 'Rhonda rarely slips');
 check(n.seat[2].slips / n.seat[2].choices > 0.05, 'Bill slips now and then');
-check(n.seat[1].calls > n.seat[2].calls && n.seat[2].calls > n.seat[3].calls, 'Pat calls most, Rhonda least');
+function rate(i) { return n.seat[i].calls / n.seat[i].hands; }
+check(rate(4) > rate(1) && rate(4) > rate(5) && rate(4) > rate(6), 'Perry calls most');
+check(Math.min(rate(1), rate(5), rate(6)) > rate(2) && rate(2) > rate(3), 'then the balanced players, Bill, and Rhonda');
+check(n.seat[4].slips === 0 && n.seat[6].slips === 0, 'Perry and Chris never slip');
+check(n.seat[5].early[0] === 0 && n.seat[5].late[0] / n.seat[5].late[1] > 0.08, 'Clare starts sharp and fades');

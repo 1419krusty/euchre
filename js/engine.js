@@ -4,8 +4,9 @@
  * Written in plain ES5 because it has to run on iOS 12.
  *
  * Seats go clockwise: 0 = You, 1 = left, 2 = your partner, 3 = right.
- * People: 0 = You, 1 = Pat, 2 = Bill, 3 = Rhonda. game.players says who sits in
- * each seat, drawn at random for every game, which is what makes the teams.
+ * People: 0 = You, 1 = Pat, 2 = Bill, 3 = Rhonda, 4 = Perry, 5 = Clare, 6 = Chris.
+ * game.players says who sits in each seat. Three of the six are drawn at random
+ * for every game, which decides both who plays and the teams.
  * Teams: 0 = Us (seats 0 and 2), 1 = Them (seats 1 and 3).
  * A card is a two-letter string, rank then suit: '9H', 'TS', 'JC', 'AD'.
  * The whole game is one plain object, so it can be saved as JSON.
@@ -73,10 +74,10 @@
     return deck;
   }
 
-  // You always sit in seat 0. The other three are shuffled.
+  // You always sit in seat 0. Three others are drawn for the rest.
   function drawSeats(rng) {
-    var others = [1, 2, 3], seats = [0];
-    while (others.length) { seats.push(others.splice(Math.floor(rng() * others.length), 1)[0]); }
+    var others = [1, 2, 3, 4, 5, 6], seats = [0];
+    while (seats.length < 4) { seats.push(others.splice(Math.floor(rng() * others.length), 1)[0]); }
     return seats;
   }
 

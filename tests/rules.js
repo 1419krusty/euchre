@@ -127,13 +127,14 @@ g.phase = 'handEnd'; E.nextHand(g, Math.random);
 eq([g.dealer, g.phase, g.score], [0, 'bid1', [10, 9]], 'deal moves left, score kept');
 
 // Teams
-var partners = [0, 0, 0, 0];
-for (var k = 0; k < 3000; k++) {
+var partners = [0, 0, 0, 0, 0, 0, 0];
+for (var k = 0; k < 6000; k++) {
   var ng = E.newGame(Math.random);
-  if (ng.players[0] !== 0 || ng.players.slice().sort().join() !== '0,1,2,3') { failed++; print('FAIL bad seating ' + ng.players); }
+  var distinct = ng.players.filter(function (p, i) { return ng.players.indexOf(p) === i && p >= 0 && p <= 6; });
+  if (ng.players[0] !== 0 || ng.players.length !== 4 || distinct.length !== 4) { failed++; print('FAIL bad seating ' + ng.players); }
   partners[ng.players[2]]++;
 }
-eq(partners.slice(1).every(function (n) { return n > 850 && n < 1150; }), true, 'each partner about a third of games: ' + partners);
+eq(partners.slice(1).every(function (n) { return n > 850 && n < 1150; }), true, 'each partner about a sixth of games: ' + partners);
 g = E.newGame(Math.random); var seats = g.players.slice(); g.phase = 'handEnd'; E.nextHand(g, Math.random);
 eq(g.players, seats, 'teams stay put between hands');
 

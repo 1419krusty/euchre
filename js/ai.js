@@ -12,12 +12,17 @@
    *     calling trump or going alone. Playing settings against each other over
    *     thousands of games put the best values near 2.2, 1.9 and 3.5.
    *   mistakes: how often a card is played without thinking.
+   *   fades: extra mistakes for each point the leading team has beyond two, so
+   *     this player starts out sharp and gets worse as the game goes on.
    */
   var STYLES = [
     { round1: 2.2, round2: 1.9, alone: 3.5, mistakes: 0 },     // stands in for You in tests
     { round1: 2.1, round2: 1.8, alone: 3.4, mistakes: 0 },     // Pat: balanced, calculated risks
     { round1: 2.45, round2: 2.1, alone: 3.8, mistakes: 0.08 },  // Bill: a bit timid, sometimes slips
-    { round1: 2.8, round2: 2.6, alone: 3.9, mistakes: 0.015 }  // Rhonda: calls when sure, rarely slips
+    { round1: 2.8, round2: 2.6, alone: 3.9, mistakes: 0.015 }, // Rhonda: calls when sure, rarely slips
+    { round1: 1.75, round2: 1.5, alone: 3.1, mistakes: 0 },    // Perry: aggressive caller, plays well
+    { round1: 2.1, round2: 1.8, alone: 3.4, mistakes: 0, fades: 0.02 },  // Clare: balanced, tires
+    { round1: 2.1, round2: 1.8, alone: 3.4, mistakes: 0 }      // Chris: balanced, calculated risks
   ];
 
   var TRUMP_VALUE = { A: 0.75, K: 0.6, Q: 0.55, T: 0.45, '9': 0.4 };
@@ -192,10 +197,15 @@
     return v.trick.length ? follow(v) : lead(v);
   }
 
+  function mistakeRate(v) {
+    var style = STYLES[v.who], leader = Math.max(v.score[0], v.score[1]);
+    return style.mistakes + (style.fades || 0) * Math.max(0, leader - 2);
+  }
+
   // The best play, except when this player slips and picks some other legal card.
   function choosePlay(v, rng) {
     var best = bestPlay(v);
-    if (v.legal.length > 1 && rng() < STYLES[v.who].mistakes) {
+    if (v.legal.length > 1 && rng() < mistakeRate(v)) {
       var others = without(v.legal, best);
       return others[Math.floor(rng() * others.length)];
     }
