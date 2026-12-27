@@ -8,8 +8,8 @@
 
   // Pace, in milliseconds.
   var THINK_LEAST = 1200;      // the others take a different time for each move
-  var THINK_MOST = 2400;
-  var SLOW_MOVE = 3000;        // now and then someone dawdles,
+  var THINK_MOST = 2000;
+  var SLOW_MOVE = 3000;        // at most once a hand someone dawdles,
   var SLOW_CHANCE = 0.1;
   var TEASE_AFTER = 1300;      // and another player says so
   var AFTER_CALL = 2600;       // time to read who called trump
@@ -200,14 +200,15 @@
     return '<div class="bubble b' + g.maker + '">' + sayings[pick % sayings.length] + '</div>';
   }
 
-  // Another player hurries along whoever is taking too long, at most once a hand.
+  // Another player hurries along whoever is taking too long. After that, nobody
+  // is slow again until the next hand.
   function tease() {
     var g = game, others = [1, 2, 3].filter(function (seat) {
       // When the partner deals, their name takes up the room for seat 3's bubble.
       return seat !== g.turn && seat !== g.sitting && !(seat === 3 && bidding() && g.dealer === 2);
     });
     var seat = others[Math.floor(random() * others.length)];
-    if (!seat || g.teased) { return; }
+    if (!seat) { return; }
     g.teased = true;
     save();
     document.querySelector('.cross').insertAdjacentHTML('beforeend',
@@ -383,7 +384,7 @@
     } else if (g.turn !== 0) {
       if (g.phase === 'discard' || justCalled()) {
         timer = setTimeout(computerMove, AFTER_CALL);
-      } else if (random() < SLOW_CHANCE) {
+      } else if (!g.teased && random() < SLOW_CHANCE) {
         timer = setTimeout(function () {
           tease();
           timer = setTimeout(computerMove, SLOW_MOVE - TEASE_AFTER);
