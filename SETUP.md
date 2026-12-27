@@ -5,7 +5,7 @@ Do this once, on Wi-Fi. The game's address is: **https://1419krusty.github.io/eu
 ## 1. Install the game
 1. Open the address in **Safari**.
 2. Tap the **Share** button (square with an arrow), then **Add to Home Screen**, then **Add**.
-3. Open the game **from its new icon** while still on Wi-Fi, and wait about 10 seconds. This step matters: the icon keeps its own copy, separate from Safari's.
+3. Open the game **from its new icon** while still on Wi-Fi, and wait about 30 seconds. This step matters: the icon keeps its own copy, separate from Safari's.
 4. Press Home and turn on **Airplane Mode**. Double-press Home and swipe the game away, then open it from the icon again. If it opens, it no longer needs the internet.
 5. Turn Airplane Mode off if you want Wi-Fi on.
 
