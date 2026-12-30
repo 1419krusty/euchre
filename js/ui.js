@@ -9,7 +9,8 @@
   // Pace, in milliseconds.
   var THINK_LEAST = 1200;      // the others take a different time for each move
   var THINK_MOST = 2000;
-  var SLOW_CHANCE = 0.1;       // at most once a hand someone dawdles,
+  var SLOW_GAMES = 0.25;       // in one game out of four, just once, someone dawdles,
+  var SLOW_CHANCE = 0.03;      // on any move, so it can come early or late in the game;
   var TEASE_AFTER = 2000;      // another player says so,
   var TEASE_STAYS = 2500;      // and there is time to read it before they move
   var LINGER = 800;            // the ring stays on whoever just bid before moving on
@@ -235,7 +236,7 @@
   }
 
   // Another player hurries along whoever is taking too long. After that, nobody
-  // is slow again until the next hand.
+  // is slow again for the rest of the game.
   function tease() {
     var g = game, others = [1, 2, 3].filter(function (seat) {
       // When the partner deals, their name takes up the room for seat 3's bubble.
@@ -243,7 +244,7 @@
     });
     var seat = others[Math.floor(random() * others.length)];
     if (!seat) { return; }
-    g.teased = true;
+    g.slow = false;
     save();
     var said = document.querySelector('.bubble');
     if (said) { said.parentNode.removeChild(said); }
@@ -425,7 +426,7 @@
     } else if (g.turn !== 0) {
       if (g.phase === 'discard' || justCalled()) {
         timer = setTimeout(computerMove, g.phase === 'discard' ? AFTER_CALL - LINGER : AFTER_CALL);
-      } else if (!g.teased && random() < SLOW_CHANCE) {
+      } else if (g.slow && random() < SLOW_CHANCE) {
         timer = setTimeout(function () {
           tease();
           timer = setTimeout(computerMove, TEASE_STAYS);
@@ -438,7 +439,7 @@
 
   function update() { save(); draw(); schedule(); }
 
-  function startGame() { game = E.newGame(random); game.fresh = true; calling = null; dealt = null; lingering = null; restarting = false; update(); }
+  function startGame() { game = E.newGame(random); game.fresh = true; game.slow = random() < SLOW_GAMES; calling = null; dealt = null; lingering = null; restarting = false; update(); }
 
   function random() {
     if (root.crypto && root.crypto.getRandomValues) {
@@ -453,7 +454,7 @@
     call: function (how) { var s = calling; calling = null; E.call(game, s, how === 'alone'); lingering = 0; },
     discard: function (card) { E.discard(game, card); },
     play: function (card) { E.play(game, card); },
-    next: function () { E.nextHand(game, random); game.teased = false; dealt = 0; },
+    next: function () { E.nextHand(game, random); dealt = 0; },
     again: startGame,
     begin: function () { game.fresh = false; dealt = 0; },
     restart: function () { restarting = true; },
