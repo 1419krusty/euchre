@@ -14,6 +14,7 @@
   var TEASE_AFTER = 2000;      // another player says so,
   var TEASE_STAYS = 2500;      // and there is time to read it before they move
   var LINGER = 800;            // the ring stays on whoever just bid before moving on
+  var PASS_STAYS = 1600;       // longer when they say they pass, so it can be read first
   var AFTER_CALL = 2600;       // time to read who called trump
   var TRICK_STAYS = 3000;      // includes the last card sliding in
   var SLIDE = 600;             // a played card's trip to the table; style.css matches
@@ -169,12 +170,14 @@
     return choose(['Pass', 'I pass', 'Knock'], seat + (first ? 0 : 1));
   }
 
-  // Whoever has just passed says so, until the next player bids.
+  // Whoever has just passed says so. The ring stays on them until the bubble
+  // closes, so nothing draws the eye away while they talk.
   function passed() {
-    var seat = (game.turn + 3) % 4;
+    var seat = lingering;
+    if (!seat) { return ''; }                                  // nobody, or him
     // The dealer's pass opens round two, which clears what everyone said.
     var turnedDown = game.phase === 'bid2' && seat === game.dealer;
-    if (seat === 0 || !(turnedDown || game.said[seat] === 'pass')) { return ''; }
+    if (!(turnedDown || game.said[seat] === 'pass')) { return ''; }
     return aside(seat, passWords(seat, turnedDown || game.phase === 'bid1'));
   }
 
@@ -246,8 +249,6 @@
     if (!seat) { return; }
     g.slow = false;
     save();
-    var said = document.querySelector('.bubble');
-    if (said) { said.parentNode.removeChild(said); }
     document.querySelector('.cross').insertAdjacentHTML('beforeend', aside(seat, 'It\u2019s a<br>today game'));
   }
 
@@ -420,7 +421,7 @@
     if (dealt !== null) {
       timer = setTimeout(dealMore, dealt ? DEAL_PACKET : DEAL_START);
     } else if (lingering !== null) {
-      timer = setTimeout(function () { lingering = null; update(); }, LINGER);
+      timer = setTimeout(function () { lingering = null; update(); }, bidding() && lingering !== 0 ? PASS_STAYS : LINGER);
     } else if (g.phase === 'trickEnd') {
       timer = setTimeout(function () { E.collect(game); update(); }, TRICK_STAYS);
     } else if (g.turn !== 0) {
